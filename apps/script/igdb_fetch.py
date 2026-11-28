@@ -184,11 +184,14 @@ def build_multiquery_payload(batch: Sequence[GameQuery]) -> str:
     blocks: list[str] = []
     for item in batch:
         escaped_title = escape_apicalypse(item.title)
-        where_clause = f"\n  where release_dates.y = {item.year};" if item.year is not None else ""
+        conditions = [f'name ~ "{escaped_title}"']
+        if item.year is not None:
+            conditions.append(f"release_dates.y = {item.year}")
+        where_clause = f"  where {' & '.join(conditions)};"
         blocks.append(
             f'query games "{item.alias}" {{\n'
-            f'  search "{escaped_title}";{where_clause}\n'
             f"  fields {IGDB_GAME_FIELDS};\n"
+            f"{where_clause}\n"
             f"  limit 1;\n"
             f"}};"
         )
@@ -365,6 +368,7 @@ class IgdbClient:
                     "Client-ID": self._credentials.client_id,
                     "Authorization": f"Bearer {token}",
                     "Accept": "application/json",
+                    "Content-Type": "text/plain",
                 },
                 content=apicalypse_body.encode("utf-8"),
             )

@@ -46,10 +46,10 @@ def test_build_multiquery_payload_escapes_and_filters() -> None:
     payload = igdb_fetch.build_multiquery_payload(batch)
 
     assert 'query games "q0" {' in payload
-    assert 'search "Say \\"Hi\\" Game";' in payload
-    assert "where release_dates.y = 2025;" in payload
+    assert 'where name ~ "Say \\"Hi\\" Game" & release_dates.y = 2025;' in payload
     assert 'query games "q1" {' in payload
-    assert "where release_dates.y" not in payload.split('query games "q1"')[1]
+    assert 'where name ~ "Balatro";' in payload
+    assert "release_dates.y" not in payload.split('query games "q1"')[1]
 
 
 def test_resolve_credentials_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -210,7 +210,7 @@ def test_cli_dry_run_outputs_multiquery_batches(
     assert exit_code == 0
     assert "--- Batch 1 (10 queries) ---" in captured.out
     assert "--- Batch 2 (2 queries) ---" in captured.out
-    assert 'search "Game 11";' in captured.out
+    assert 'where name ~ "Game 11";' in captured.out
 
 
 def test_cli_writes_json_output_file(
