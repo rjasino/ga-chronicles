@@ -7,7 +7,7 @@ name: ga-chronicles-go-force
 
 # CLI used by awd-builder to author canonical workflow components.
 # Supported generators: claude-code, opencode, codex, or antigravity (agy).
-generator: opencode
+generator: antigravity
 
 # Harnesses to sync the canonical workflow to. Skills use the Agent Skills
 # standard in .agents/skills wherever the harness supports it.
@@ -30,8 +30,15 @@ model: gemini-4-hydrogen-high
 # Use agent/<id>, skill/<id>, or command/<id>; for example, skill/spec-kit.
 evals:
   exclude:
-    - skill/spec-kit
+    - skill/speckit-*
     - skill/eval-creator
+    - skill/command-creator
+    - skill/skill-creator
+    - skill/frontend-design
+    - skill/awd-command-memory
+    - skill/awd-command-process-game
+    - skill/workflow-memory
+    - command/memory
 
 # Folders to create in the project, relative to its root.
 folders:
@@ -49,17 +56,18 @@ agents:
       Read the csv file in docs folder for the initial list of games to analyze.
       Clean the data first before using it.
       Analyze each games based on the user criteria and load the `game-analyze` skill.
-      Provide a brief summary of the analysis
-      Save it in `docs/metadata/`.
-      Handoff this summary to `metadata-extractor` for metadata generation.
+      Provide a brief summary of the analysis and the cleaned csv file with the games that meet the criteria.
+      Save it all in `docs/metadata/`.
+      Handoff this summary and cleaned csv file to `metadata-extractor` for metadata generation.
   - name: metadata-generator
     description: Generates metadata for a game based on the analysis summary. Use when the user or agent asks for generating metadata for a game. It will read the summary for analysis.
     # Optional: model for this generated agent. This is separate from the
     # top-level generator model. For an OpenCode target, use provider/model.
     # model: sonnet
     instructions: |
-      Read the analysis summary from `docs/metadata/` and generate metadata for the game.
-      Generate the required metadata fields using the `metadata-extraction` skill.
+      Read the analysis summary and the cleaned csv file from `docs/metadata/`.
+      Use the python script to generate the required metadata fields.
+      Use the `metadata-extraction` skill during the process.
       Save the metadata in `docs/metadata/` for all games.
 
 # Skills to create under .agents/skills using the Agent Skills standard.
