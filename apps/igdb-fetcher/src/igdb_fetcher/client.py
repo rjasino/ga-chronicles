@@ -145,7 +145,7 @@ class IgdbClient:
         token = self._authenticator.get_token()
         headers = {
             "Client-ID": self._config.client_id,
-            "Authorization": f"Bearer {token.access_token}",
+            "Authorization": f"{token.token_type.capitalize()} {token.access_token}",
             "Content-Type": "text/plain",
         }
         try:

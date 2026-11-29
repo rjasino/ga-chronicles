@@ -22,7 +22,9 @@ class _StubAuth(TwitchAuthenticator):
 def test_search_games_parses_candidates(sample_config: LocalConfig, sample_token: OAuthToken) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.headers["Client-ID"] == sample_config.client_id
-        assert request.headers["Authorization"] == f"Bearer {sample_token.access_token}"
+        assert request.headers["Authorization"] == (
+            f"{sample_token.token_type.capitalize()} {sample_token.access_token}"
+        )
         body = request.content.decode("utf-8")
         assert 'search "Elden \\"Ring\\"";' in body
         return httpx.Response(
