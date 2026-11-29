@@ -47,6 +47,7 @@ def test_build_multiquery_payload_escapes_and_filters() -> None:
 
     assert 'query games "q0" {' in payload
     assert 'where name ~ "Say \\"Hi\\" Game" & release_dates.y = 2025;' in payload
+    assert "limit 10;" in payload
     assert 'query games "q1" {' in payload
     assert 'where name ~ "Balatro";' in payload
     assert "release_dates.y" not in payload.split('query games "q1"')[1]
@@ -135,6 +136,7 @@ def test_igdb_client_retries_429_and_preserves_batch_order(tmp_path: Path) -> No
     csv_file = tmp_path / "games.csv"
     csv_file.write_text("title\nHades II\nMissing Game\n", encoding="utf-8")
 
+    token_value = "tok_123"
     calls: list[str] = []
     sleeps: list[float] = []
     multiquery_attempts = 0
@@ -143,7 +145,7 @@ def test_igdb_client_retries_429_and_preserves_batch_order(tmp_path: Path) -> No
         nonlocal multiquery_attempts
         calls.append(str(request.url))
         if request.url == httpx.URL(igdb_fetch.TWITCH_TOKEN_URL):
-            return httpx.Response(200, json={"access_token": "tok_123"})
+            return httpx.Response(200, json={"access_token": token_value})
 
         multiquery_attempts += 1
         if multiquery_attempts == 1:
@@ -195,6 +197,54 @@ def test_igdb_client_retries_429_and_preserves_batch_order(tmp_path: Path) -> No
     assert results[0]["publisher"] == ["Supergiant Games"]
     assert results[1]["query_title"] == "Missing Game"
     assert results[1]["matched"] is False
+
+
+def test_igdb_client_reconciles_candidates_by_title_and_year() -> None:
+    token_value = "tok_123"
+    batch = [
+        igdb_fetch.GameQuery(index=0, alias="q0", title="Star Fox", year=2026),
+        igdb_fetch.GameQuery(index=1, alias="q1", title="Star Fox"),
+        igdb_fetch.GameQuery(index=2, alias="q2", title="Hades II"),
+    ]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url == httpx.URL(igdb_fetch.TWITCH_TOKEN_URL):
+            return httpx.Response(200, json={"access_token": token_value})
+
+        assert request.headers["Authorization"] == "Bearer " + token_value
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "name": "q0",
+                    "result": [
+                        {"name": "Star Fox", "first_release_date": 0},
+                        {"name": "Star Fox", "first_release_date": 1767225600},
+                    ],
+                },
+                {"name": "q1", "result": [{"name": "Star Fox"}]},
+                {
+                    "name": "q2",
+                    "result": [
+                        {"name": "Hades II", "first_release_date": 1715040000},
+                        {"name": "Hades II", "first_release_date": 1746489600},
+                    ],
+                },
+            ],
+        )
+
+    client = igdb_fetch.IgdbClient(
+        credentials=igdb_fetch.Credentials(client_id="cid", client_secret="csec"),
+        min_delay=0.0,
+        transport=httpx.MockTransport(handler),
+    )
+    with client:
+        results = client.query_batch(batch)
+
+    assert results[0]["matched"] is True
+    assert results[0]["release_date"] == "2026-01-01"
+    assert results[1]["matched"] is False
+    assert results[2]["matched"] is False
 
 
 def test_cli_dry_run_outputs_multiquery_batches(

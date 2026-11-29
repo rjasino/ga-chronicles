@@ -51,11 +51,11 @@ Keep the summary brief and scannable:
 - **Excluded / Edge Cases**: Brief list or summary of excluded titles and any ambiguous cases flagged for review.
 - **Output Paths**: Exact paths to the saved summary and cleaned CSV.
 
-### 5. Handoff to `metadata-extractor`
-Once both files are saved in `docs/metadata/`, hand off the results to `metadata-extractor` for metadata generation. Include in the handoff:
+### 5. Handoff to `metadata-generator`
+Once both files are saved in `docs/metadata/`, hand off the results to `metadata-generator` for metadata generation. Include in the handoff:
 - The exact path to the cleaned, filtered CSV file in `docs/metadata/`.
 - The exact path to the brief analysis summary in `docs/metadata/`.
-- A concise recap of the applied criteria, total qualifying game count, and any caveats or edge cases `metadata-extractor` should account for.
+- A concise recap of the applied criteria, total qualifying game count, and any caveats or edge cases `metadata-generator` should account for.
 
 ### 6. Offer to save reusable conventions (consent-based)
 If the session uncovered a meaningful, reusable preference, filtering rule, or naming convention, ask the user if they would like it saved via the `workflow-memory` skill. Wait for explicit approval before modifying the memory store.

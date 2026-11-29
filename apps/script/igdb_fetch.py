@@ -23,6 +23,7 @@ IGDB_IMAGE_BASE_URL = "https://images.igdb.com/igdb/image/upload/t_cover_big"
 YOUTUBE_WATCH_BASE_URL = "https://www.youtube.com/watch?v="
 
 MAX_MULTIQUERY_BATCH_SIZE = 10
+IGDB_CANDIDATE_LIMIT = 10
 DEFAULT_BATCH_SIZE = 10
 DEFAULT_DELAY_SECONDS = 0.3
 DEFAULT_TIMEOUT_SECONDS = 30.0
@@ -192,7 +193,7 @@ def build_multiquery_payload(batch: Sequence[GameQuery]) -> str:
             f'query games "{item.alias}" {{\n'
             f"  fields {IGDB_GAME_FIELDS};\n"
             f"{where_clause}\n"
-            f"  limit 1;\n"
+            f"  limit {IGDB_CANDIDATE_LIMIT};\n"
             f"}};"
         )
     return "\n".join(blocks)
@@ -203,6 +204,39 @@ def _format_release_date(timestamp: Any) -> str | None:
     if not isinstance(timestamp, (int, float)):
         return None
     return datetime.fromtimestamp(timestamp, tz=timezone.utc).strftime("%Y-%m-%d")
+
+
+def _extract_release_year(timestamp: Any) -> int | None:
+    """Extract a release year from an IGDB Unix timestamp."""
+    if not isinstance(timestamp, (int, float)):
+        return None
+    try:
+        return datetime.fromtimestamp(timestamp, tz=timezone.utc).year
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
+def _normalize_title(title: str) -> str:
+    """Normalize title case, spacing, and punctuation for exact title comparisons."""
+    return re.sub(r"[\W_]+", "", title.casefold())
+
+
+def _select_matching_candidate(
+    query: GameQuery, candidates: Sequence[dict[str, Any]]
+) -> dict[str, Any] | None:
+    """Return one exact title/year match, rejecting missing or ambiguous matches."""
+    expected_title = _normalize_title(query.title)
+    matches = []
+    for candidate in candidates:
+        if not isinstance(candidate, dict) or not isinstance(candidate.get("name"), str):
+            continue
+        if _normalize_title(candidate["name"]) != expected_title:
+            continue
+        release_year = _extract_release_year(candidate.get("first_release_date"))
+        if release_year is None or (query.year is not None and release_year != query.year):
+            continue
+        matches.append(candidate)
+    return matches[0] if len(matches) == 1 else None
 
 
 def _extract_named_list(items: Any) -> list[str]:
@@ -390,7 +424,9 @@ class IgdbClient:
                 if isinstance(entry, dict)
             }
             return [
-                normalize_game(query, (by_alias.get(query.alias) or [None])[0])
+                normalize_game(
+                    query, _select_matching_candidate(query, by_alias.get(query.alias) or [])
+                )
                 for query in batch
             ]
 

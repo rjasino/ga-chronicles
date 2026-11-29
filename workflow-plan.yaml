@@ -71,7 +71,7 @@ agents:
       Analyze each games based on the user criteria and load the `game-analyze` skill.
       Provide a brief summary of the analysis and the cleaned csv file with the games that meet the criteria.
       Save it all in `docs/metadata/`.
-      Handoff this summary and cleaned csv file to `metadata-extractor` for metadata generation.
+      Handoff this summary and cleaned csv file to `metadata-generator` for metadata generation.
   - name: metadata-generator
     description: Generates metadata for a game based on the analysis summary. Use when the user or agent asks for generating metadata for a game. It will read the summary for analysis.
     # Optional: model for this generated agent. This is separate from the
