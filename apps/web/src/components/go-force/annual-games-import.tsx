@@ -169,7 +169,7 @@ export function AnnualGamesImport({
               role="region"
               aria-label="Parsed annual game records"
             >
-              <table className="w-full min-w-[760px] border-collapse text-left">
+              <table className="w-full min-w-[960px] border-collapse text-left">
                 <caption className="sr-only">Parsed annual game records</caption>
                 <thead>
                   <tr className="border-b-2 border-line">
@@ -183,10 +183,13 @@ export function AnnualGamesImport({
                       Year
                     </th>
                     <th scope="col" className="p-2">
-                      Eligibility
+                      Genre
                     </th>
                     <th scope="col" className="p-2">
-                      Order
+                      Platforms
+                    </th>
+                    <th scope="col" className="p-2">
+                      Release date
                     </th>
                     <th scope="col" className="p-2">
                       Developer
@@ -195,10 +198,16 @@ export function AnnualGamesImport({
                       Publisher
                     </th>
                     <th scope="col" className="p-2">
-                      Genre
+                      Eligibility
                     </th>
                     <th scope="col" className="p-2">
-                      Cover art URL
+                      Order
+                    </th>
+                    <th scope="col" className="p-2">
+                      Cover art
+                    </th>
+                    <th scope="col" className="p-2">
+                      YouTube trailer
                     </th>
                   </tr>
                 </thead>
@@ -210,12 +219,15 @@ export function AnnualGamesImport({
                         {record.title}
                       </th>
                       <td className="p-2">{record.gotyYear}</td>
+                      <td className="p-2">{record.genre}</td>
+                      <td className="p-2">{record.platforms.join(", ")}</td>
+                      <td className="p-2">{record.release_date}</td>
+                      <td className="p-2">{record.developer}</td>
+                      <td className="p-2">{record.publisher}</td>
                       <td className="p-2">{record.eligibilityState}</td>
                       <td className="p-2">{record.displayOrder}</td>
-                      <td className="p-2">{record.developer ?? "—"}</td>
-                      <td className="p-2">{record.publisher ?? "—"}</td>
-                      <td className="p-2">{record.genre ?? "—"}</td>
-                      <td className="p-2">{record.coverArtUrl ?? "—"}</td>
+                      <td className="p-2">{record.cover_art ?? "—"}</td>
+                      <td className="p-2">{record.youtube_video_trailer ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>

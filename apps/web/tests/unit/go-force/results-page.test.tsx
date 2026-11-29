@@ -11,7 +11,10 @@ const game = {
   developer_snapshot: "Fixture Studio",
   publisher_snapshot: "Fixture Publisher",
   genre_snapshot: "Adventure",
+  platforms_snapshot: ["PC", "PlayStation 5"],
+  release_date_snapshot: "2025-08-01",
   cover_art_url_snapshot: "https://cdn.example.test/game-one.webp",
+  youtube_video_trailer_snapshot: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
   source_year: 2025,
   display_order: 1,
   created_at: "2025-01-01T00:00:00.000Z",
@@ -24,7 +27,10 @@ const finalist = {
   developer: "Fixture Studio",
   publisher: "Fixture Publisher",
   genre: "Adventure",
+  platforms: game.platforms_snapshot,
+  releaseDate: game.release_date_snapshot,
   coverArtUrl: game.cover_art_url_snapshot,
+  youtubeVideoTrailer: game.youtube_video_trailer_snapshot,
 };
 
 const selection = {

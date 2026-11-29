@@ -70,7 +70,10 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
                   developer={finalist.developer}
                   publisher={finalist.publisher}
                   genre={finalist.genre}
+                  platforms={finalist.platforms}
+                  releaseDate={finalist.releaseDate}
                   coverArtUrl={finalist.coverArtUrl}
+                  youtubeVideoTrailer={finalist.youtubeVideoTrailer}
                 />
                 <strong>
                   {finalist.votes} vote{finalist.votes === 1 ? "" : "s"}
@@ -112,7 +115,10 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
                         developer={selection.game?.developer_snapshot}
                         publisher={selection.game?.publisher_snapshot}
                         genre={selection.game?.genre_snapshot}
+                        platforms={selection.game?.platforms_snapshot}
+                        releaseDate={selection.game?.release_date_snapshot}
                         coverArtUrl={selection.game?.cover_art_url_snapshot}
+                        youtubeVideoTrailer={selection.game?.youtube_video_trailer_snapshot}
                       />
                       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
                         <span

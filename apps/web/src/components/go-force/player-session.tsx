@@ -229,7 +229,10 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
                 developer={currentSelection.game?.developer_snapshot}
                 publisher={currentSelection.game?.publisher_snapshot}
                 genre={currentSelection.game?.genre_snapshot}
+                platforms={currentSelection.game?.platforms_snapshot}
+                releaseDate={currentSelection.game?.release_date_snapshot}
                 coverArtUrl={currentSelection.game?.cover_art_url_snapshot}
+                youtubeVideoTrailer={currentSelection.game?.youtube_video_trailer_snapshot}
               />
               {currentSelection.voting_deadline_at && (
                 <div className="mt-3">
@@ -294,7 +297,10 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
                   developer={finalist.developer}
                   publisher={finalist.publisher}
                   genre={finalist.genre}
+                  platforms={finalist.platforms}
+                  releaseDate={finalist.releaseDate}
                   coverArtUrl={finalist.coverArtUrl}
+                  youtubeVideoTrailer={finalist.youtubeVideoTrailer}
                 />
               </li>
             ))}

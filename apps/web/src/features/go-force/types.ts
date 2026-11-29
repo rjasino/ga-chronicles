@@ -24,7 +24,10 @@ export type AnnualGame = {
   developer: string | null;
   publisher: string | null;
   genre: string | null;
+  platforms: string[] | null;
+  release_date: string | null;
   cover_art_url: string | null;
+  youtube_video_trailer: string | null;
   eligibility_state: AnnualGameEligibility;
   display_order: number;
   created_at: string;
@@ -82,6 +85,9 @@ export type SessionGameSnapshot = {
   publisher_snapshot: string | null;
   genre_snapshot: string | null;
   cover_art_url_snapshot: string | null;
+  release_date_snapshot: string | null;
+  platforms_snapshot: string[] | null;
+  youtube_video_trailer_snapshot: string | null;
   source_year: number;
   display_order: number;
   created_at: string;
@@ -186,7 +192,10 @@ export type FinalistWithTitle = {
   developer: string | null;
   publisher: string | null;
   genre: string | null;
+  platforms: string[] | null;
+  releaseDate: string | null;
   coverArtUrl: string | null;
+  youtubeVideoTrailer: string | null;
 };
 
 export type SessionView = {

@@ -84,7 +84,10 @@ function queryFixture({
     developer_snapshot: null,
     publisher_snapshot: null,
     genre_snapshot: null,
+    platforms_snapshot: ["PC", "PlayStation 5"],
+    release_date_snapshot: "2026-11-19",
     cover_art_url_snapshot: null,
+    youtube_video_trailer_snapshot: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     source_year: 2090,
     display_order: 1,
     created_at: timestamp,
@@ -356,5 +359,45 @@ describe("authorized session aggregates", () => {
       { roundNumber: 2, limit: 2, used: 0, remaining: 2, started: false },
       { roundNumber: 3, limit: 1, used: 0, remaining: 1, started: false },
     ]);
+  });
+
+  it("retains snapshot platforms, release date, and trailer URLs on selections and finalists", async () => {
+    const fixture = queryFixture({ sessionStatus: "complete", selectionClosed: true });
+    fixture.round.round_number = 3;
+    const gameId = fixture.rowsByTable.go_force_session_games[0].id;
+    mocks.createClient.mockResolvedValue(
+      queryClient({
+        ...fixture.rowsByTable,
+        go_force_selections: [fixture.selection],
+        go_force_results: [
+          {
+            id: "45000000-0000-4000-8000-000000000101",
+            session_id: fixture.ids.sessionId,
+            winner_game_ids: [gameId],
+            final_vote_totals: { [gameId]: 1 },
+            results_visible: true,
+            published_at: "2026-11-24T12:00:00.000Z",
+            created_at: "2026-11-24T12:00:00.000Z",
+            updated_at: "2026-11-24T12:00:00.000Z",
+          },
+        ],
+      }),
+    );
+
+    const view = await getPlayerSessionView(
+      fixture.ids.sessionId,
+      fixture.participants[0].account_id,
+    );
+
+    expect(view?.selections[0]?.game).toMatchObject({
+      platforms_snapshot: ["PC", "PlayStation 5"],
+      release_date_snapshot: "2026-11-19",
+      youtube_video_trailer_snapshot: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    });
+    expect(view?.finalists[0]).toMatchObject({
+      platforms: ["PC", "PlayStation 5"],
+      releaseDate: "2026-11-19",
+      youtubeVideoTrailer: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    });
   });
 });

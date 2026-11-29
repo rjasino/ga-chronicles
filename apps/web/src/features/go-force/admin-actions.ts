@@ -247,7 +247,10 @@ export async function importAnnualGames(
         developer: record.developer,
         publisher: record.publisher,
         genre: record.genre,
-        cover_art_url: record.coverArtUrl,
+        platforms: record.platforms,
+        release_date: record.release_date,
+        cover_art_url: record.cover_art,
+        youtube_video_trailer: record.youtube_video_trailer,
       })),
     )
     .select("id");

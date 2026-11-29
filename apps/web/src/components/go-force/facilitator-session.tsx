@@ -278,7 +278,10 @@ export function VoteBreakdown({
         developer={selection.game?.developer_snapshot}
         publisher={selection.game?.publisher_snapshot}
         genre={selection.game?.genre_snapshot}
+        platforms={selection.game?.platforms_snapshot}
+        releaseDate={selection.game?.release_date_snapshot}
         coverArtUrl={selection.game?.cover_art_url_snapshot}
+        youtubeVideoTrailer={selection.game?.youtube_video_trailer_snapshot}
       />
       <p className="mt-2">
         <strong>{selection.advancement_outcome === "advanced" ? "Advances" : "Eliminated"}</strong>
@@ -459,7 +462,10 @@ export function FacilitatorSession({
                   developer={currentSelection.game?.developer_snapshot}
                   publisher={currentSelection.game?.publisher_snapshot}
                   genre={currentSelection.game?.genre_snapshot}
+                  platforms={currentSelection.game?.platforms_snapshot}
+                  releaseDate={currentSelection.game?.release_date_snapshot}
                   coverArtUrl={currentSelection.game?.cover_art_url_snapshot}
+                  youtubeVideoTrailer={currentSelection.game?.youtube_video_trailer_snapshot}
                 />
                 <p className="m-0 mt-1">
                   {submittedVotes} of {eligibleVoters} players have submitted. Individual votes stay
@@ -518,7 +524,10 @@ export function FacilitatorSession({
                   developer={finalist.developer}
                   publisher={finalist.publisher}
                   genre={finalist.genre}
+                  platforms={finalist.platforms}
+                  releaseDate={finalist.releaseDate}
                   coverArtUrl={finalist.coverArtUrl}
+                  youtubeVideoTrailer={finalist.youtubeVideoTrailer}
                 />
               </li>
             ))}
