@@ -4,98 +4,109 @@ description: "Processes a game based on the analysis summary and generates metad
 ---
 # Process Game
 
-Analyze a game list CSV in `docs/`, produce a cleaned list and brief analysis summary with the `game-analyzer` agent, and generate complete game metadata using the `metadata-generator` agent.
+Orchestrate the end-to-end game processing workflow: verify the source CSV file in `docs/`, delegate game analysis and summarization to the `game-analyzer` agent, and pass the resulting brief summary to the `metadata-generator` agent to produce structured metadata for each game.
 
-## Arguments
-
-Arguments passed by the user: `$ARGUMENTS`
-
-- Interpret `$ARGUMENTS` as an optional CSV filename/path (e.g., `docs/annual-games-2026.csv`), a specific game title or filter criteria (e.g., target release year, edition rules), or both.
-- If `$ARGUMENTS` is empty, inspect `docs/` for available CSV files and proceed with default analysis criteria.
+Arguments: `$ARGUMENTS`
 
 ## What This Command Does
 
-1. **Verify source CSV**: Check `docs/` (or the path specified in `$ARGUMENTS`) for the required game list CSV file, and ask the user to provide one if missing.
-2. **Analyze games**: Invoke the `game-analyzer` agent to clean, filter, and evaluate the CSV entries and generate a brief analysis summary and cleaned CSV in `docs/metadata/`.
-3. **Generate metadata**: Pass the brief analysis summary and cleaned CSV path to the `metadata-generator` agent to produce structured metadata for each kept game in `docs/metadata/`.
-4. **Report results**: Summarize the analysis summary, generated metadata file path, total games processed, and any warnings or unmatched titles.
+1. **Validate inputs**: Parse `$ARGUMENTS` and verify that the required source CSV file exists in `docs/`.
+2. **Analyze games**: Invoke the `game-analyzer` agent to clean the CSV, evaluate games against criteria, and generate a brief analysis summary (along with a cleaned CSV) in `docs/metadata/`.
+3. **Generate metadata**: Pass the brief summary and analysis outputs to the `metadata-generator` agent to generate structured metadata for each qualifying game.
+4. **Report outcomes**: Summarize processed counts, output file paths, and any unresolved gaps.
 
 ## Usage
 
 ```bash
-# Auto-detect the CSV file in docs/ and process all games
+# Process using the CSV in docs/ with default or interactive criteria
 /process-game
 
-# Specify a CSV file and/or analysis criteria
-/process-game docs/annual-games-2026.csv include only 2026 releases
+# Specify a CSV filename and filtering criteria
+/process-game docs/annual-games-2026.csv "2026 PC and console releases only"
+
+# Focus on specific criteria or a single game entry
+/process-game "include only indie RPGs from annual-games-2026.csv"
 ```
 
 ## Implementation Steps
 
-When this command is invoked, execute the following steps in order:
+### 1. Parse Arguments and Check for the Required CSV File in `docs/`
 
-### 1. Check for the Required CSV File in `docs/`
+Inspect `$ARGUMENTS` for any user-supplied CSV filename/path, target game, or filtering criteria.
 
-Inspect the `docs/` directory for `.csv` files (and check any explicit CSV path provided in `$ARGUMENTS`).
+Check the `docs/` directory for the required CSV file (for example, `docs/*.csv` or the specific filename referenced in `$ARGUMENTS`):
 
-- **If a specific CSV path is provided in `$ARGUMENTS`**:
-  - Verify that the file exists and is readable.
-  - If it does not exist, fall back to checking `docs/` or inform the user that the specified path was not found and ask them to provide the CSV file.
-- **If no CSV path is provided in `$ARGUMENTS`**:
-  - List `.csv` files directly inside `docs/` (excluding generated outputs under `docs/metadata/`).
-  - If exactly one source CSV file exists (e.g., `docs/annual-games-2026.csv`), select it as the input file.
-  - If multiple source CSV files exist and `$ARGUMENTS` does not disambiguate which one to process, list the candidates and ask the user which CSV file to use before proceeding.
-- **If no source CSV file is available in `docs/`**:
-  - Stop immediately, clearly report that no source CSV file was found in `docs/`, and ask the user to provide or place the CSV file in `docs/` before re-running `/process-game`.
+- **If `$ARGUMENTS` names a specific CSV file**:
+  - Verify that `docs/<filename>` (or the exact path under `docs/`) exists.
+  - If that file does not exist, stop and ask the user to provide the CSV file in `docs/` before continuing.
+- **If `$ARGUMENTS` does not name a specific CSV file**:
+  - Inspect `docs/` for `.csv` files.
+  - If **no `.csv` file exists** in `docs/`: stop immediately and ask the user to provide the required CSV file in the `docs/` folder (do not fabricate sample data or proceed without it).
+  - If **one `.csv` file exists** in `docs/`: select it as the required source CSV.
+  - If **multiple `.csv` files exist** in `docs/`: select the primary game list CSV if unambiguous from context, or ask the user which CSV file in `docs/` to process.
 
-### 2. Invoke `game-analyzer` to Analyze Games and Generate a Brief Summary
+Expected outcome: A verified, readable CSV file path inside `docs/` and clear criteria (either from `$ARGUMENTS` or noted for `game-analyzer` to confirm).
 
-Delegate game cleaning and evaluation to the `game-analyzer` agent using `invoke_subagent` with `TypeName="game-analyzer"`.
+### 2. Invoke `game-analyzer` Agent
 
-Include in the subagent prompt:
+Delegate CSV cleanup and game evaluation to the `game-analyzer` agent.
+
+Pass the following context to `game-analyzer`:
 - The verified source CSV file path in `docs/`.
-- Any criteria, game focus, or constraints extracted from `$ARGUMENTS`.
-- Explicit instructions to:
-  1. Clean and normalize the CSV entries.
-  2. Evaluate the games against the criteria using the `game-analyze` skill.
-  3. Save the cleaned CSV (e.g., `docs/metadata/cleaned-games.csv`) and the brief analysis summary (e.g., `docs/metadata/analysis-summary.md`) inside `docs/metadata/`.
-  4. Return the brief analysis summary along with the exact saved file paths for both the summary and the cleaned CSV.
+- Any criteria, target game filters, or output instructions extracted from `$ARGUMENTS` (if none were provided, instruct `game-analyzer` to apply saved workflow preferences or confirm criteria as needed).
 
-Wait for `game-analyzer` to finish before proceeding. Verify that both the brief analysis summary and the cleaned CSV file path were returned and exist on disk.
+Require `game-analyzer` to:
+1. Clean and normalize the CSV data from `docs/`.
+2. Analyze the games in the CSV file.
+3. Save the cleaned CSV and a **brief analysis summary** in `docs/metadata/`.
+4. Return the brief analysis summary along with the exact paths to the saved summary file and cleaned CSV file.
 
-### 3. Invoke `metadata-generator` Using the Brief Summary
+Before moving to Step 3, verify that `game-analyzer` returned:
+- A brief analysis summary of the analyzed games.
+- The exact path to the saved analysis summary in `docs/metadata/`.
+- The exact path to the cleaned CSV in `docs/metadata/`.
 
-Delegate metadata generation to the `metadata-generator` agent using `invoke_subagent` with `TypeName="metadata-generator"`.
+If `game-analyzer` reports zero qualifying games, present the brief summary to the user and stop rather than invoking metadata generation on an empty set.
 
-Include in the subagent prompt:
-- The brief analysis summary returned by `game-analyzer` (including release-year constraints, edition distinctions, alternate titles, or disambiguation notes).
-- The exact file paths to the saved analysis summary and cleaned CSV in `docs/metadata/`.
-- Any relevant game-specific instructions from `$ARGUMENTS`.
-- Explicit instructions to generate complete, validated metadata for every game in the cleaned list and save the output in `docs/metadata/` (e.g., `docs/metadata/games-metadata.json`).
+### 3. Invoke `metadata-generator` Agent with the Brief Summary
 
-Wait for `metadata-generator` to finish before reporting completion.
+Use the brief analysis summary returned by `game-analyzer` to invoke the `metadata-generator` agent.
 
-### 4. Report Results
+Pass the following context to `metadata-generator`:
+- The **brief analysis summary** (both the summary content/key findings and its file path in `docs/metadata/`).
+- The exact path to the cleaned CSV produced by `game-analyzer` in `docs/metadata/`.
+- Any relevant output format, filename, or game-specific requirements from `$ARGUMENTS`.
 
-Present a concise final summary to the user containing:
-- **Source CSV**: Path to the input CSV file in `docs/`.
-- **Analysis Summary**: Key counts (reviewed, kept, excluded) and path to the saved summary file in `docs/metadata/`.
-- **Generated Metadata**: Path to the saved metadata file in `docs/metadata/`, total games processed, and any unmatched titles or script warnings.
+Require `metadata-generator` to:
+1. Read the analysis summary and cleaned CSV from `docs/metadata/`.
+2. Generate complete, structured metadata for every qualifying game using the `metadata-extraction` workflow.
+3. Reconcile unmatched or ambiguous entries against the brief analysis summary so no qualifying game is silently dropped.
+4. Save the finalized metadata output in `docs/metadata/` and report all output file paths and coverage counts.
+
+### 4. Verify and Report Final Results
+
+After `metadata-generator` finishes, confirm the deliverables in `docs/metadata/` and present a concise final report to the user:
+
+```markdown
+## Process Game Results
+
+- **Source CSV**: `<docs/...csv>`
+- **Analysis Summary**: `<docs/metadata/...md>`
+- **Cleaned CSV**: `<docs/metadata/...csv>`
+- **Generated Metadata**: `<docs/metadata/...json>`
+- **Summary**: `<total analyzed / qualifying games / metadata coverage and any remaining gaps>`
+```
 
 ## Important Notes
 
-- **ALWAYS check `docs/` for the CSV file first** before invoking any agent.
-- **DO NOT fabricate game lists, summaries, or metadata** if the CSV file or upstream outputs are missing.
-- **DO NOT bypass `game-analyzer` or `metadata-generator`** by manually performing their work directly; keep each stage delegated to its specialized agent.
-- **Pass the full brief summary and exact `docs/metadata/` file paths** from `game-analyzer` into `metadata-generator` so disambiguation notes are preserved.
+- **ALWAYS check `docs/` for the required CSV file first**—never invoke `game-analyzer` without confirming the CSV exists, and never invent placeholder CSV entries.
+- **ALWAYS delegate to `game-analyzer` and `metadata-generator`** in sequence rather than bypassing them manually.
+- **ALWAYS pass the brief analysis summary** (plus the cleaned CSV path) from `game-analyzer` to `metadata-generator` so disambiguation notes and filtering context are preserved.
+- **DO NOT silently drop games** between analysis and metadata generation; flag any unresolved entries explicitly.
 
 ## Error Handling
 
-- **Missing CSV in `docs/`**: Stop at Step 1 and ask the user to provide the CSV file in `docs/`.
-- **`game-analyzer` fails or omits outputs**: Report the failure or missing output files (`docs/metadata/` summary or cleaned CSV) and ask the user how to proceed; do not invoke `metadata-generator` without valid analysis outputs.
-- **`metadata-generator` fails or reports unmatched games**: Surface the exact error, warnings, or unmatched titles to the user along with any partial output paths.
-
-## When to Stop
-
-- **SUCCESS**: Stop once `game-analyzer` has produced the brief analysis summary and cleaned CSV, `metadata-generator` has generated metadata for each game in `docs/metadata/`, and the final report has been shared with the user.
-- **BLOCKED**: Stop immediately and ask the user if the required CSV file is missing from `docs/`, multiple ambiguous CSV files exist, or either agent reports a blocking error.
+- **Missing CSV in `docs/`**: Stop before Step 2 and ask the user to add or provide the required CSV file in `docs/`.
+- **Ambiguous criteria or multiple CSVs**: Ask the user to clarify which CSV file in `docs/` or which filtering criteria to apply before proceeding.
+- **`game-analyzer` fails or produces no summary**: Report the exact failure or missing deliverable and stop without calling `metadata-generator`.
+- **`metadata-generator` fails or has partial coverage**: Report the error details, which games succeeded vs. failed reconciliation, and ask the user how to proceed.

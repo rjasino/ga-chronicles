@@ -12,13 +12,13 @@ generator: antigravity
 # Harnesses to sync the canonical workflow to. Skills use the Agent Skills
 # standard in .agents/skills wherever the harness supports it.
 harnesses:
-  - claude-code
-  - opencode
+  # - claude-code
+  # - opencode
   - codex
-  - antigravity
   # - github-copilot
   # - pi
   # - cursor
+  - antigravity
 
 # Model accepted by the selected generator, used for authored files and eval
 # generation/analysis. Routing evals use the selected harness's configured
@@ -26,18 +26,32 @@ harnesses:
 # generator's default model.
 model: gemini-4-hydrogen-high
 
-# Canonical routes to leave out of routing eval generation and runs.
-# Use agent/<id>, skill/<id>, or command/<id>; for example, skill/spec-kit.
+# Canonical routes or wildcard patterns to omit when syncing to harnesses or migrating
+# from legacy .agents/ layouts. Use agent/<pattern>, skill/<pattern>, or
+# command/<pattern>; for example, skill/speckit-*.
+sync:
+  exclude:
+    - skill/speckit-*
+
+# Optional third-party skills to install via `npx skills add` during `scaffold run`.
+# Omit this to install the default helpers (skill-creator and command-creator),
+# or set `external_skills: []` to skip installing external skills.
+external_skills:
+  - repo: anthropics/skills
+    skill: skill-creator
+  - repo: softaworks/agent-toolkit
+    skill: command-creator
+
+# Canonical routes or wildcard patterns to leave out of routing eval generation and runs.
+# Use agent/<pattern>, skill/<pattern>, or command/<pattern>; for example, skill/speckit-*.
 evals:
   exclude:
     - skill/speckit-*
     - skill/eval-creator
     - skill/command-creator
     - skill/skill-creator
-    - skill/frontend-design
     - skill/awd-command-memory
     - skill/workflow-memory
-    - command/memory
 
 # Folders to create in the project, relative to its root.
 folders:

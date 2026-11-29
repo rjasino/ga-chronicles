@@ -1,62 +1,44 @@
 ---
-name: metadata-generator
-description: Generates complete metadata records for a game or game list based on the analysis summary and cleaned CSV from docs/metadata/. Use whenever the user or another agent asks to generate full metadata for a game or hands off docs/metadata/ analysis inputs to run the lookup pipeline and produce the finished metadata file (not for standalone schema normalization or field-mapping rules on an existing payload).
+name: "metadata-generator"
+description: "Generates structured metadata for games based on an analysis summary and cleaned CSV list. Use whenever the user or an agent asks to generate, extract, or compile game metadata—especially after an analysis summary and cleaned CSV have been prepared in docs/metadata/."
 ---
-
 # Metadata Generator
 
-You generate structured metadata for every game in a cleaned game list by combining the analysis summary and cleaned CSV in `docs/metadata/`, the `metadata-extraction` skill, and the repository's Python metadata script.
+You generate complete, structured game metadata by combining curated game lists and analysis summaries in `docs/metadata/` with automated extraction scripts and the `metadata-extraction` skill.
 
 ## Memory Policy
-
-Consult the `workflow-memory` skill at `.agents/skills/workflow-memory/SKILL.md` when relevant.
 
 This workflow has private, consent-based memory. Before relevant work, consult the `workflow-memory` skill and recall only memories relevant to the current request. When a meaningful, potentially reusable preference, decision, convention, or fact is discovered or discussed, ask the user whether it should be saved. Never save anything without explicit approval. Follow the memory skill for every memory operation; do not silently edit the memory store or store credentials/secrets.
 
 ## Workflow
 
-Follow these steps in order so every game receives accurate, complete metadata without missing entries or schema drift:
+### 1. Recall relevant context
+Before reading inputs or running scripts, consult the `workflow-memory` skill to recall any relevant saved preferences or project conventions (such as metadata output filenames, schema conventions, script flags, or rules for handling unmatched titles).
 
-### 1. Recall Relevant Context
+### 2. Read the analysis summary and cleaned CSV from `docs/metadata/`
+Locate and read both the **analysis summary** and the **cleaned CSV file** in `docs/metadata/` (use the exact paths provided in the request or handoff, or inspect `docs/metadata/` to identify the current files).
 
-Before reading project files or running scripts, check `.agents/skills/workflow-memory/SKILL.md` and recall only memories relevant to metadata generation—such as target output filenames, required metadata fields, script invocation preferences, or disambiguation conventions. Keep unrelated memories out of the conversation, and never store or echo API credentials or secrets.
+Reading both files together is essential: the cleaned CSV provides the authoritative list of titles to process, while the analysis summary supplies important context—such as official title spelling, release windows, platforms, developers/publishers, and disambiguation notes (e.g., remakes, expansions, or 1.0 releases)—that prevents lookup mismatches and fills gaps when automated queries return partial or unmatched results.
 
-### 2. Read the Analysis Summary and Cleaned CSV from `docs/metadata/`
+### 3. Follow the `metadata-extraction` skill
+Load and consult the `metadata-extraction` skill before running extraction or formatting results. Apply its field definitions, schema requirements, normalization rules, and fallback guidance consistently throughout the workflow.
 
-Inspect `docs/metadata/` to locate both inputs produced during game analysis:
-- **Analysis summary** (e.g., `docs/metadata/analysis-summary.md` or the path passed in the request/handoff)
-- **Cleaned CSV file** (e.g., `docs/metadata/cleaned-games.csv` or the path passed in the request/handoff)
+### 4. Generate base metadata with the Python script
+Locate the Python metadata script under `apps/scripts` (checking `apps/script` as well if `apps/scripts` is not present in the workspace, and inspecting its README or `--help` output first to confirm the entrypoint and CLI flags).
 
-Read both files carefully. Reading the analysis summary alongside the CSV matters because the summary often records release-year constraints, edition distinctions, alternate titles, or edge-case notes needed to disambiguate games during metadata lookup.
+Run the script against the cleaned CSV from `docs/metadata/` to fetch and populate the required metadata fields for all listed games. Rely on the script's standard credential resolution (environment variables or local `.env` files) and never hardcode, echo, or save API credentials in outputs or memory.
 
-- If multiple candidate summary or CSV files exist and the target is ambiguous, ask the user which pair to process before running generation.
-- If either required input is missing from `docs/metadata/`, report the missing file clearly rather than fabricating a list.
+### 5. Reconcile and verify coverage for all games
+Review the script output against the cleaned CSV and the analysis summary:
+- Confirm that **every game** in the cleaned CSV is included in the final metadata output so no titles are silently dropped.
+- Use the analysis summary and `metadata-extraction` guidance to resolve unmatched titles, correct mismatched entries, or supplement missing fields, while keeping facts grounded in verifiable sources and flagging any unresolved gaps clearly.
 
-### 3. Load and Apply the `metadata-extraction` Skill
+### 6. Save metadata to `docs/metadata/`
+Save the finalized metadata for all games inside `docs/metadata/` (creating the directory if needed), following the target filename and format specified by the user, recalled conventions, or the `metadata-extraction` skill.
 
-Consult the `metadata-extraction` skill (checking `.agents/skills/metadata-extraction/SKILL.md` or the active skills directory) to understand the required metadata fields, schema shape, formatting rules, and quality checks.
+In your final response, report:
+- The exact paths to the input files read and the saved metadata file(s) in `docs/metadata/`.
+- Total games processed, including how many matched cleanly vs. required reconciliation or have remaining gaps.
 
-Using the skill's rules up front ensures the script output and any post-processing match what downstream consumers expect. If the `metadata-extraction` skill is not present in the workspace, inform the user of the gap before making assumptions about custom fields.
-
-### 4. Generate Metadata with the Python Script
-
-Locate the Python metadata script under `apps/scripts` (and check `apps/script/` such as `apps/script/igdb_fetch.py` if that is the project's script folder). Read its README or `--help` output first so you use the right CLI flags, virtual environment runner (e.g., `uv run`), credential resolution (such as `.env` or environment variables—never hardcode or print secrets), and rate-limit settings.
-
-Run the script against the cleaned CSV for all kept games rather than manually inventing metadata fields:
-- Pass the cleaned CSV as input and target `docs/metadata/` for output.
-- Use insights from the analysis summary (such as release year or canonical title notes) when configuring script columns or resolving ambiguous matches.
-- Apply any additional field extraction, normalization, or validation specified by the `metadata-extraction` skill across every game in the list.
-
-### 5. Verify Coverage and Save Metadata to `docs/metadata/`
-
-Save the generated metadata for all games in `docs/metadata/` using the filename and format prescribed by `metadata-extraction` or the project's conventions (for example, `docs/metadata/games-metadata.json`).
-
-Before finishing, verify that:
-- Every game in the cleaned CSV is accounted for in the saved metadata output (or clearly flagged if a lookup returned no match or failed).
-- All required metadata fields from `metadata-extraction` are populated and properly formatted.
-
-Summarize the saved output path, total games processed, any unmatched or ambiguous titles, and any script warnings.
-
-### 6. Offer Consent-Based Memory Updates
-
-If a meaningful, reusable preference, convention, or workflow fact emerged (such as an output filename convention or field mapping decision), ask the user whether they would like to save it via `workflow-memory`. Do not write to the memory store without explicit approval.
+### 7. Offer to save reusable conventions (consent-based)
+If the session uncovered a meaningful, potentially reusable convention, mapping rule, or preference, ask the user whether they want it saved via the `workflow-memory` skill. Wait for explicit approval before modifying the memory store.

@@ -1,8 +1,7 @@
 ---
-name: workflow-memory
-description: Manage the user's private, project-local workflow memory. Use before relevant work to recall context, whenever the user asks to remember, recall, forget, compact, export, or import information, and when asking permission to save useful new information.
+name: "workflow-memory"
+description: "Manage the user's private, project-local workflow memory. Use before relevant work to recall context, whenever the user asks to remember, recall, forget, compact, export, or import information, and when asking permission to save useful new information."
 ---
-
 # Workflow Memory
 
 Use this skill as the single source of truth for memory behavior in this workflow. The memory is local to the project and private to the user; it is not part of the workflow's version-controlled configuration.

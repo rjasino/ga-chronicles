@@ -1,20 +1,20 @@
 {
-  "version": "1.4.3",
+  "version": "1.4.5",
   "integration_state_schema": 1,
   "installed_integrations": [
-    "codex",
-    "opencode"
+    "agy",
+    "codex"
   ],
   "integration_settings": {
-    "codex": {
+    "agy": {
       "script": "ps",
       "invoke_separator": "-"
     },
-    "opencode": {
+    "codex": {
       "script": "ps",
-      "invoke_separator": "."
+      "invoke_separator": "-"
     }
   },
-  "integration": "codex",
-  "default_integration": "codex"
+  "integration": "agy",
+  "default_integration": "agy"
 }
