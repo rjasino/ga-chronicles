@@ -1,0 +1,1461 @@
+[
+  {
+    "title": "Grand Theft Auto VI",
+    "gotyYear": 2026,
+    "genre": "Shooter, Racing, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-11-19",
+    "developer": "Rockstar Games, Rockstar North",
+    "publisher": "Rockstar Games, Take-Two Interactive",
+    "eligibilityState": "eligible",
+    "displayOrder": 1,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocv1v.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=QdBZY2fkU-0"
+  },
+  {
+    "title": "The Legend of Zelda: Ocarina of Time Remake",
+    "gotyYear": 2026,
+    "genre": "Adventure",
+    "platforms": [
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-11-05",
+    "developer": "Nintendo EPD",
+    "publisher": "Nintendo",
+    "eligibilityState": "eligible",
+    "displayOrder": 2,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocv5r.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=wuFfiTEr2yc"
+  },
+  {
+    "title": "Mythmatch",
+    "gotyYear": 2026,
+    "genre": "Puzzle, Simulator, Arcade",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "Mac",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-03-13",
+    "developer": "Team Artichoke",
+    "publisher": "Team Artichoke",
+    "eligibilityState": "eligible",
+    "displayOrder": 3,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co8bmi.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=mui59pJI2ZM"
+  },
+  {
+    "title": "Trails in the Sky 2nd Chapter",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Turn-based strategy (TBS), Adventure",
+    "platforms": [
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-09-17",
+    "developer": "Nihon Falcom",
+    "publisher": "GungHo Online Entertainment, Clouded Leopard Entertainment Inc.",
+    "eligibilityState": "eligible",
+    "displayOrder": 4,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobrhh.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=KF5WkAdv2tE"
+  },
+  {
+    "title": "Mina the Hollower",
+    "gotyYear": 2026,
+    "genre": "Platform, Role-playing (RPG), Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "Linux",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Mac",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-05-29",
+    "developer": "Yacht Club Games",
+    "publisher": "Yacht Club Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 5,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co4g15.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=_Fx0aJCRRpE"
+  },
+  {
+    "title": "The Killing Stone",
+    "gotyYear": 2026,
+    "genre": "Strategy, Indie, Card & Board Game",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-10-21",
+    "developer": "Question",
+    "publisher": "Question",
+    "eligibilityState": "eligible",
+    "displayOrder": 6,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coab99.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=T9jhMvdht9c"
+  },
+  {
+    "title": "Forza Horizon 6",
+    "gotyYear": 2026,
+    "genre": "Racing, Simulator, Sport, Arcade",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-05-19",
+    "developer": "Playground Games",
+    "publisher": "Xbox Game Studios",
+    "eligibilityState": "eligible",
+    "displayOrder": 7,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobc5n.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=VXedKqX5Wa4"
+  },
+  {
+    "title": "Schrodinger's Call",
+    "gotyYear": 2026,
+    "genre": "Adventure, Indie, Visual Novel",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "Nintendo Switch",
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-05-27",
+    "developer": "Acrobatic Chirimenjako",
+    "publisher": "Shueisha Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 8,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coa2nr.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=4rk4RCdYXAg"
+  },
+  {
+    "title": "Lost and Found Co.",
+    "gotyYear": 2026,
+    "genre": "Point-and-click, Puzzle, Indie",
+    "platforms": [
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "Mac",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-03-06",
+    "developer": "Bit Egg",
+    "publisher": "Bit Egg",
+    "eligibilityState": "eligible",
+    "displayOrder": 9,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coco0l.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=weRwvBm8slo"
+  },
+  {
+    "title": "Valheim",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "Linux",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Mac",
+      "Xbox One"
+    ],
+    "release_date": "2026-09-09",
+    "developer": "Iron Gate Studios",
+    "publisher": "Coffee Stain Publishing",
+    "eligibilityState": "eligible",
+    "displayOrder": 10,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocygu.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=GlePlUL9npA"
+  },
+  {
+    "title": "Queen's Domain",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-10-30",
+    "developer": "Freshly Baked Games",
+    "publisher": "Future Friends Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 11,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coda8t.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=ShsY9k1stzY"
+  },
+  {
+    "title": "Pokemon Pokopia",
+    "gotyYear": 2026,
+    "genre": "Simulator",
+    "platforms": [
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-03-05",
+    "developer": "Game Freak, Omega Force",
+    "publisher": "Nintendo, The Pokémon Company",
+    "eligibilityState": "eligible",
+    "displayOrder": 12,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobbur.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=6_bYri9p1Uk"
+  },
+  {
+    "title": "Resident Evil Requiem",
+    "gotyYear": 2026,
+    "genre": "Shooter, Puzzle, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-02-27",
+    "developer": "Capcom Development Division 1",
+    "publisher": "Capcom",
+    "eligibilityState": "eligible",
+    "displayOrder": 13,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobmj0.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=POz1-EmLsTY"
+  },
+  {
+    "title": "Big Walk",
+    "gotyYear": 2026,
+    "genre": "Platform, Puzzle, Adventure, Indie",
+    "platforms": [
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Mac"
+    ],
+    "release_date": "2026-08-04",
+    "developer": "House House",
+    "publisher": "Panic",
+    "eligibilityState": "eligible",
+    "displayOrder": 14,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co7h9m.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=Er0lEy6ufeI"
+  },
+  {
+    "title": "Mewgenics",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Simulator, Strategy, Turn-based strategy (TBS), Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-02-10",
+    "developer": "Edmund McMillen, Tyler Glaiel",
+    "publisher": "Edmund McMillen, Tyler Glaiel",
+    "eligibilityState": "eligible",
+    "displayOrder": 15,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co9n5k.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=KXCp8xS0YzI"
+  },
+  {
+    "title": "Hermit and Pig",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure, Indie",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "Mac"
+    ],
+    "release_date": "2026-02-05",
+    "developer": "Heavy Lunch Studio LLC",
+    "publisher": "Heavy Lunch Studio LLC",
+    "eligibilityState": "eligible",
+    "displayOrder": 16,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobgwf.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=Y7f_UzkExRg"
+  },
+  {
+    "title": "Desktop Explorer",
+    "gotyYear": 2026,
+    "genre": "Puzzle, Simulator, Adventure, Indie",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "Mac"
+    ],
+    "release_date": "2026-07-17",
+    "developer": "Recurring Dream",
+    "publisher": "Recurring Dream, indienova, Outersloth",
+    "eligibilityState": "eligible",
+    "displayOrder": 17,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc7bf.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=k3UA6CcYeHg"
+  },
+  {
+    "title": "Village in the Shade",
+    "gotyYear": 2026,
+    "genre": "Simulator, Adventure",
+    "platforms": [
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-07-30",
+    "developer": "Nippon Ichi Software, Inc.",
+    "publisher": "NIS America, Inc.",
+    "eligibilityState": "eligible",
+    "displayOrder": 18,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobtql.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=7AJIJ847PNo"
+  },
+  {
+    "title": "Sovereign Tower",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Indie, Visual Novel",
+    "platforms": [
+      "Linux",
+      "PC (Microsoft Windows)"
+    ],
+    "release_date": "2026-08-06",
+    "developer": "WILD WITS GAMES",
+    "publisher": "Curve Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 19,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobxq3.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=WeD9q33F_Hk"
+  },
+  {
+    "title": "Fire Emblem: Fortune's Weave",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Simulator, Turn-based strategy (TBS), Tactical",
+    "platforms": [
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-09-17",
+    "developer": "Intelligent Systems",
+    "publisher": "Nintendo",
+    "eligibilityState": "eligible",
+    "displayOrder": 20,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc7ma.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=_RaZiSBaJfU"
+  },
+  {
+    "title": "Esoteric Ebb",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure, Indie",
+    "platforms": [
+      "PC (Microsoft Windows)"
+    ],
+    "release_date": "2026-03-03",
+    "developer": "Christoffer Bodegård",
+    "publisher": "Raw Fury",
+    "eligibilityState": "eligible",
+    "displayOrder": 21,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobakp.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=QrdSKgd-1do"
+  },
+  {
+    "title": "Phantom Blade Zero",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Hack and slash/Beat 'em up, Adventure",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-10-29",
+    "developer": "S-Game",
+    "publisher": "S-Game",
+    "eligibilityState": "eligible",
+    "displayOrder": 22,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cococe.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=pueXBkFMK7Q"
+  },
+  {
+    "title": "Ace Combat 8: Wings of Theve",
+    "gotyYear": 2026,
+    "genre": "Shooter, Simulator, Arcade",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-10-02",
+    "developer": "Bandai Namco Aces Inc.",
+    "publisher": "Bandai Namco Entertainment",
+    "eligibilityState": "eligible",
+    "displayOrder": 23,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cob0h1.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=OeKsDHjPJiw"
+  },
+  {
+    "title": "007 First Light",
+    "gotyYear": 2026,
+    "genre": "Shooter, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-05-27",
+    "developer": "IO Interactive",
+    "publisher": "IO Interactive",
+    "eligibilityState": "eligible",
+    "displayOrder": 24,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coaoiz.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=slAhuh21ii8"
+  },
+  {
+    "title": "Denshattack",
+    "gotyYear": 2026,
+    "genre": "Platform, Adventure, Arcade, Indie",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Xbox Series X|S",
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-07-15",
+    "developer": "Undercoders, Titutitech",
+    "publisher": "Fireshine Games, Boltray Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 25,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coaawz.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=o_Xmv9eAIZA"
+  },
+  {
+    "title": "Well Dweller",
+    "gotyYear": 2026,
+    "genre": "Platform, Role-playing (RPG), Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-09-22",
+    "developer": "Kyle Thompson",
+    "publisher": "Top Hat Studios",
+    "eligibilityState": "eligible",
+    "displayOrder": 26,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coa8qh.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=J1e29j2DzqU"
+  },
+  {
+    "title": "Opus: Prism Peak",
+    "gotyYear": 2026,
+    "genre": "Adventure, Indie",
+    "platforms": [
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Mac",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-04-16",
+    "developer": "SIGONO INC.",
+    "publisher": "Shueisha Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 27,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co631y.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=UdMesmRJRNQ"
+  },
+  {
+    "title": "Saros",
+    "gotyYear": 2026,
+    "genre": "Shooter",
+    "platforms": [
+      "PlayStation 5"
+    ],
+    "release_date": "2026-04-30",
+    "developer": "Housemarque",
+    "publisher": "Sony Interactive Entertainment",
+    "eligibilityState": "eligible",
+    "displayOrder": 28,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coajye.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=rK4W-hBrSZs"
+  },
+  {
+    "title": "Cairn",
+    "gotyYear": 2026,
+    "genre": "Simulator, Adventure",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-01-29",
+    "developer": "The Game Bakers",
+    "publisher": "The Game Bakers",
+    "eligibilityState": "eligible",
+    "displayOrder": 29,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobdqk.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=nhyMWuORSuA"
+  },
+  {
+    "title": "Pragmata",
+    "gotyYear": 2026,
+    "genre": "Shooter, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-04-17",
+    "developer": "Capcom",
+    "publisher": "Capcom",
+    "eligibilityState": "eligible",
+    "displayOrder": 30,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobxnx.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=0FTq_snLzIw"
+  },
+  {
+    "title": "Servant of the Lake",
+    "gotyYear": 2026,
+    "genre": "Point-and-click, Puzzle, Adventure, Indie",
+    "platforms": [
+      "Android",
+      "PC (Microsoft Windows)",
+      "iOS",
+      "Mac"
+    ],
+    "release_date": "2026-08-13",
+    "developer": "Rusty Lake",
+    "publisher": "Rusty Lake",
+    "eligibilityState": "eligible",
+    "displayOrder": 31,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coab7n.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=jP8ZpfawlZI"
+  },
+  {
+    "title": "Demon Tides",
+    "gotyYear": 2026,
+    "genre": "Platform, Adventure, Indie",
+    "platforms": [
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-02-19",
+    "developer": "Fabraz",
+    "publisher": "Fabraz, PM Studios",
+    "eligibilityState": "eligible",
+    "displayOrder": 32,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobb10.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=CnbPPP6KsQg"
+  },
+  {
+    "title": "Tombwater",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure, Indie",
+    "platforms": [
+      "PC (Microsoft Windows)"
+    ],
+    "release_date": "2026-03-31",
+    "developer": "Moth Atlas",
+    "publisher": "Midwest Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 33,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/codbyg.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=lb2S3r60FiY"
+  },
+  {
+    "title": "Nioh 3",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Hack and slash/Beat 'em up, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-02-06",
+    "developer": "Team NINJA",
+    "publisher": "Koei Tecmo Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 34,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobf3x.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=KXGm-JaxY54"
+  },
+  {
+    "title": "Marvel Tokon: Fighting Souls",
+    "gotyYear": 2026,
+    "genre": "Fighting",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-08-06",
+    "developer": "Arc System Works",
+    "publisher": "Sony Interactive Entertainment",
+    "eligibilityState": "eligible",
+    "displayOrder": 35,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cociit.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=X8UlNl6VB0g"
+  },
+  {
+    "title": "Onimusha: Way of the Sword",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Hack and slash/Beat 'em up, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-09-04",
+    "developer": "Capcom",
+    "publisher": "Capcom",
+    "eligibilityState": "eligible",
+    "displayOrder": 36,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocdt3.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=QiLgq9b_62s"
+  },
+  {
+    "title": "Monster Hunter Stories 3: Twisted Reflection",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-03-13",
+    "developer": "Capcom",
+    "publisher": "Capcom",
+    "eligibilityState": "eligible",
+    "displayOrder": 37,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coaxze.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=SxR3M-FwlWU"
+  },
+  {
+    "title": "Final Fantasy Resonance",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-10-22",
+    "developer": "Lancarse, Square Enix Creative Studio 5",
+    "publisher": "Square Enix",
+    "eligibilityState": "eligible",
+    "displayOrder": 38,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc7q4.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=ftCvnEE6rfI"
+  },
+  {
+    "title": "Gears of War: E-Day",
+    "gotyYear": 2026,
+    "genre": "Shooter, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)"
+    ],
+    "release_date": "2026-10-06",
+    "developer": "The Coalition",
+    "publisher": "Xbox Game Studios",
+    "eligibilityState": "eligible",
+    "displayOrder": 39,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc77n.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=EC20gLfUHeA"
+  },
+  {
+    "title": "Mixtape",
+    "gotyYear": 2026,
+    "genre": "Music, Adventure, Indie, Visual Novel",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Mac"
+    ],
+    "release_date": "2026-05-07",
+    "developer": "Beethoven & Dinosaur",
+    "publisher": "Annapurna Interactive",
+    "eligibilityState": "eligible",
+    "displayOrder": 40,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc2wi.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=cCTH8R6RD74"
+  },
+  {
+    "title": "Order of the Sinking Star",
+    "gotyYear": 2026,
+    "genre": "Puzzle, Adventure",
+    "platforms": [
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-10-08",
+    "developer": "Thekla, Inc",
+    "publisher": "Arc Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 41,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc954.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=ZwEG6S2RtQI"
+  },
+  {
+    "title": "Assassin's Creed: Black Flag Resynced",
+    "gotyYear": 2026,
+    "genre": "Adventure",
+    "platforms": [
+      "PlayStation 5",
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)"
+    ],
+    "release_date": "2026-07-09",
+    "developer": "Ubisoft Singapore",
+    "publisher": "Ubisoft",
+    "eligibilityState": "eligible",
+    "displayOrder": 42,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobyue.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=WjsTLe7bBUA"
+  },
+  {
+    "title": "Star Wars Zero Company",
+    "gotyYear": 2026,
+    "genre": "Strategy, Turn-based strategy (TBS), Tactical",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-08-27",
+    "developer": "Bit Reactor",
+    "publisher": "Electronic Arts",
+    "eligibilityState": "eligible",
+    "displayOrder": 43,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc7a0.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=rcxnRaZ6slU"
+  },
+  {
+    "title": "Castlevania: Belmont's Curse",
+    "gotyYear": 2026,
+    "genre": "Platform, Role-playing (RPG), Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-10-15",
+    "developer": "Evil Empire",
+    "publisher": "Konami",
+    "eligibilityState": "eligible",
+    "displayOrder": 44,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/codded.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=X3-SJLWzjmE"
+  },
+  {
+    "title": "Dragon's Dogma 2: Dark Arisen",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure",
+    "platforms": [
+      "PlayStation 5",
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-10-09",
+    "developer": "Capcom",
+    "publisher": "Capcom",
+    "eligibilityState": "eligible",
+    "displayOrder": 45,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coccmy.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=B6Snuv1BMjE"
+  },
+  {
+    "title": "ZERO PARADES: For Dead Spies",
+    "gotyYear": 2026,
+    "genre": "Point-and-click, Role-playing (RPG), Adventure, Indie",
+    "platforms": [
+      "PC (Microsoft Windows)"
+    ],
+    "release_date": "2026-05-21",
+    "developer": "ZA/UM",
+    "publisher": "ZA/UM",
+    "eligibilityState": "eligible",
+    "displayOrder": 46,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobpcd.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=D4JVY8rR-XQ"
+  },
+  {
+    "title": "The Blood of Dawnwalker",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-09-03",
+    "developer": "Rebel Wolves",
+    "publisher": "Bandai Namco Entertainment",
+    "eligibilityState": "eligible",
+    "displayOrder": 47,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cob7ym.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=eeH0HMqd9VY"
+  },
+  {
+    "title": "Rhythm Heaven Groove",
+    "gotyYear": 2026,
+    "genre": "Music",
+    "platforms": [
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-07-02",
+    "developer": "TNX, Nintendo EPD Production Group No. 4",
+    "publisher": "Nintendo",
+    "eligibilityState": "eligible",
+    "displayOrder": 48,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobwkn.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=ZkgjFacpnLE"
+  },
+  {
+    "title": "Silver Pines",
+    "gotyYear": 2026,
+    "genre": "Puzzle, Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-10-08",
+    "developer": "Wych Elm",
+    "publisher": "Team17",
+    "eligibilityState": "eligible",
+    "displayOrder": 49,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cod2rg.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=xKJD4_0o0Ek"
+  },
+  {
+    "title": "Control Resonant",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Hack and slash/Beat 'em up, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Mac"
+    ],
+    "release_date": "2026-09-24",
+    "developer": "Remedy Entertainment",
+    "publisher": "Remedy Entertainment",
+    "eligibilityState": "eligible",
+    "displayOrder": 50,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc64f.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=e1_eZyFM5-4"
+  },
+  {
+    "title": "Mortal Shell II",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-08-20",
+    "developer": "Cold Symmetry",
+    "publisher": "Playstack",
+    "eligibilityState": "eligible",
+    "displayOrder": 51,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocqos.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=w0SLSLuYMhw"
+  },
+  {
+    "title": "Dressmaker",
+    "gotyYear": 2026,
+    "genre": "Simulator, Indie",
+    "platforms": [
+      "Linux",
+      "PC (Microsoft Windows)",
+      "Mac"
+    ],
+    "release_date": "2026-09-21",
+    "developer": "raithza, elyaradine, Sarandipity",
+    "publisher": "Free Lives Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 52,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocxtp.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=YZKhzajdu58"
+  },
+  {
+    "title": "Call of Duty: Modern Warfare 4",
+    "gotyYear": 2026,
+    "genre": "Shooter",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-10-23",
+    "developer": "Infinity Ward",
+    "publisher": "Activision",
+    "eligibilityState": "eligible",
+    "displayOrder": 53,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc4mu.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=jLbst85USN8"
+  },
+  {
+    "title": "DragonSword: Awakening",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-07-23",
+    "developer": "Hound13",
+    "publisher": "Hound13",
+    "eligibilityState": "eligible",
+    "displayOrder": 54,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobx46.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=VTIU4Bmv0AU"
+  },
+  {
+    "title": "Orbitals",
+    "gotyYear": 2026,
+    "genre": "Platform, Puzzle, Adventure",
+    "platforms": [
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-09-03",
+    "developer": "Shapefarm",
+    "publisher": "Kepler Interactive",
+    "eligibilityState": "eligible",
+    "displayOrder": 55,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc9r6.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=YLXtLqTfV7I"
+  },
+  {
+    "title": "MIO: Memories in Orbit",
+    "gotyYear": 2026,
+    "genre": "Platform, Adventure, Indie",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Xbox Series X|S",
+      "Nintendo Switch",
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-01-20",
+    "developer": "Douze Dixièmes",
+    "publisher": "Focus Entertainment",
+    "eligibilityState": "eligible",
+    "displayOrder": 56,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocmed.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=xX-IBu2GnAY"
+  },
+  {
+    "title": "Planet of Lana II: Children of the Leaf",
+    "gotyYear": 2026,
+    "genre": "Platform, Puzzle, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PlayStation 4",
+      "Nintendo Switch 2",
+      "Android",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Xbox One",
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-03-05",
+    "developer": "Wishfully",
+    "publisher": "Thunderful, Snapbreak",
+    "eligibilityState": "eligible",
+    "displayOrder": 57,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc37i.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=pBSApS3A37U"
+  },
+  {
+    "title": "Corsair Cove",
+    "gotyYear": 2026,
+    "genre": "Simulator, Strategy, Turn-based strategy (TBS)",
+    "platforms": [
+      "PC (Microsoft Windows)"
+    ],
+    "release_date": "2026-07-31",
+    "developer": "Limbic Entertainment",
+    "publisher": "Hooded Horse",
+    "eligibilityState": "eligible",
+    "displayOrder": 58,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobxwd.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=GsKcFE9oMFA"
+  },
+  {
+    "title": "Star Fox",
+    "gotyYear": 2026,
+    "genre": "Shooter, Adventure",
+    "platforms": [
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-06-25",
+    "developer": "Velan Studios",
+    "publisher": "Nintendo",
+    "eligibilityState": "eligible",
+    "displayOrder": 59,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc11a.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=ePZeyh5q9R8"
+  },
+  {
+    "title": "Resonance: A Plague Tale Legacy",
+    "gotyYear": 2026,
+    "genre": "Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-08-27",
+    "developer": "Asobo Studio",
+    "publisher": "Focus Entertainment",
+    "eligibilityState": "eligible",
+    "displayOrder": 60,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc79u.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=lfssswW0qf4"
+  },
+  {
+    "title": "MOUSE: P.I. For Hire",
+    "gotyYear": 2026,
+    "genre": "Shooter, Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-04-16",
+    "developer": "Fumi Games",
+    "publisher": "PlaySide",
+    "eligibilityState": "eligible",
+    "displayOrder": 61,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coaacx.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=f2_0cS7jq2w"
+  },
+  {
+    "title": "Marathon",
+    "gotyYear": 2026,
+    "genre": "Shooter",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-03-05",
+    "developer": "Bungie",
+    "publisher": "Bungie",
+    "eligibilityState": "eligible",
+    "displayOrder": 62,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc5yb.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=wwH2aNBrq7c"
+  },
+  {
+    "title": "Nintendo Switch Sports Resort",
+    "gotyYear": 2026,
+    "genre": "Sport",
+    "platforms": [
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-10-22",
+    "developer": "Nintendo EPD, Eighting",
+    "publisher": "Nintendo",
+    "eligibilityState": "eligible",
+    "displayOrder": 63,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc7mb.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=XNcXNZJV6IE"
+  },
+  {
+    "title": "Granblue Fantasy: Relink - Endless Ragnarok",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Hack and slash/Beat 'em up, Adventure",
+    "platforms": [
+      "PlayStation 4",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-07-09",
+    "developer": "Cygames Osaka",
+    "publisher": "Cygames",
+    "eligibilityState": "eligible",
+    "displayOrder": 64,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobft8.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=JolML6h3Lhw"
+  },
+  {
+    "title": "The Adventures of Elliot: The Millennium Tales",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-06-18",
+    "developer": "Square Enix Creative Studio 5, Clay Tech Works",
+    "publisher": "Square Enix",
+    "eligibilityState": "eligible",
+    "displayOrder": 65,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coblri.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=u-zycj_tJgo"
+  },
+  {
+    "title": "Silent Hill: Townfall",
+    "gotyYear": 2026,
+    "genre": "Puzzle, Adventure",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-09-24",
+    "developer": "Screen Burn",
+    "publisher": "Annapurna Interactive, Konami",
+    "eligibilityState": "eligible",
+    "displayOrder": 66,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc5sw.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=bpqRBsXP6M0"
+  },
+  {
+    "title": "Yoshi and the Mysterious Book",
+    "gotyYear": 2026,
+    "genre": "Platform, Adventure",
+    "platforms": [
+      "Nintendo Switch 2"
+    ],
+    "release_date": "2026-05-21",
+    "developer": "Good-Feel",
+    "publisher": "Nintendo",
+    "eligibilityState": "eligible",
+    "displayOrder": 67,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobr0r.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=YluJneE1bMo"
+  },
+  {
+    "title": "Arknights: Endfield",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Strategy, Adventure",
+    "platforms": [
+      "Android",
+      "PC (Microsoft Windows)",
+      "iOS",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-01-22",
+    "developer": "Hypergryph",
+    "publisher": "Gryphline",
+    "eligibilityState": "eligible",
+    "displayOrder": 68,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/codg98.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=xxURfVAVSfE"
+  },
+  {
+    "title": "Tomodachi Life: Living the Dream",
+    "gotyYear": 2026,
+    "genre": "Simulator",
+    "platforms": [
+      "Nintendo Switch"
+    ],
+    "release_date": "2026-04-16",
+    "developer": "Nintendo EPD Production Group No. 4",
+    "publisher": "Nintendo",
+    "eligibilityState": "eligible",
+    "displayOrder": 69,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobdqd.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=Dvo1V7DWYsA"
+  },
+  {
+    "title": "Crimson Desert",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure",
+    "platforms": [
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Xbox Series X|S",
+      "Mac"
+    ],
+    "release_date": "2026-03-19",
+    "developer": "Pearl Abyss",
+    "publisher": "Pearl Abyss",
+    "eligibilityState": "eligible",
+    "displayOrder": 70,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocyjx.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=RqA5Du0v5lM"
+  },
+  {
+    "title": "Pathologic 3",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Simulator, Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-01-09",
+    "developer": "Ice-Pick Lodge",
+    "publisher": "HypeTrain Digital",
+    "eligibilityState": "eligible",
+    "displayOrder": 71,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cob0w6.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=Bcqbg8tW9kU"
+  },
+  {
+    "title": "Replaced",
+    "gotyYear": 2026,
+    "genre": "Platform, Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "Android",
+      "PC (Microsoft Windows)"
+    ],
+    "release_date": "2026-04-14",
+    "developer": "Sad Cat Studios",
+    "publisher": "Coatsink Software, Thunderful",
+    "eligibilityState": "eligible",
+    "displayOrder": 72,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co39rf.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=cWkOcpZEk4I"
+  },
+  {
+    "title": "Marvel's Wolverine",
+    "gotyYear": 2026,
+    "genre": "Hack and slash/Beat 'em up, Adventure",
+    "platforms": [
+      "PlayStation 5"
+    ],
+    "release_date": "2026-09-15",
+    "developer": "Insomniac Games",
+    "publisher": "Sony Interactive Entertainment",
+    "eligibilityState": "eligible",
+    "displayOrder": 73,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cob5mk.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=rJrqHyojaa4"
+  },
+  {
+    "title": "Aniimo",
+    "gotyYear": 2026,
+    "genre": "Puzzle, Role-playing (RPG), Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "Android",
+      "PC (Microsoft Windows)",
+      "iOS",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-09-16",
+    "developer": "Pawprint Studio",
+    "publisher": "Pawprint Studio",
+    "eligibilityState": "eligible",
+    "displayOrder": 74,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coddr5.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=Yh5JH0Yz75E"
+  },
+  {
+    "title": "Motorslice",
+    "gotyYear": 2026,
+    "genre": "Platform, Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-05-05",
+    "developer": "Regular Studio",
+    "publisher": "Top Hat Studios",
+    "eligibilityState": "eligible",
+    "displayOrder": 75,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co8b9v.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=EzRqzDQ4xEc"
+  },
+  {
+    "title": "Tides Of Tomorrow",
+    "gotyYear": 2026,
+    "genre": "Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-04-22",
+    "developer": "DigixArt",
+    "publisher": "THQ Nordic",
+    "eligibilityState": "eligible",
+    "displayOrder": 76,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co9x25.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=gpYugtT2nhw"
+  },
+  {
+    "title": "Romeo Is a Dead Man",
+    "gotyYear": 2026,
+    "genre": "Shooter, Hack and slash/Beat 'em up, Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-02-11",
+    "developer": "Grasshopper Manufacture",
+    "publisher": "Grasshopper Manufacture",
+    "eligibilityState": "eligible",
+    "displayOrder": 77,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coakmt.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=nW1cE6sj6h8"
+  },
+  {
+    "title": "We Were Here Tomorrow",
+    "gotyYear": 2026,
+    "genre": "Puzzle, Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-10-20",
+    "developer": "Total Mayhem Games",
+    "publisher": "Total Mayhem Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 78,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobwi7.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=VSLMgO3ypD0"
+  },
+  {
+    "title": "Clive Barker's Hellraiser: Revival",
+    "gotyYear": 2026,
+    "genre": "Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-10-08",
+    "developer": "Mad Head Games",
+    "publisher": "Boss Team Games, Saber Interactive",
+    "eligibilityState": "eligible",
+    "displayOrder": 79,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coa5o9.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=E_4kAp6gsZE"
+  },
+  {
+    "title": "Starsand Island",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Simulator, Adventure, Indie",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5",
+      "Mac"
+    ],
+    "release_date": "2026-08-18",
+    "developer": "Seed Lab",
+    "publisher": "Seed Lab",
+    "eligibilityState": "eligible",
+    "displayOrder": 80,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co93z9.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=eXbbQy2otes"
+  },
+  {
+    "title": "Beast of Reincarnation",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Adventure",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-08-04",
+    "developer": "Game Freak",
+    "publisher": "Fictions",
+    "eligibilityState": "eligible",
+    "displayOrder": 81,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobc5q.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=ysyYwLbDByU"
+  },
+  {
+    "title": "Brigandine Abyss",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG), Simulator, Strategy",
+    "platforms": [
+      "Xbox Series X|S",
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-08-26",
+    "developer": "Happinet Corporation",
+    "publisher": "NIS America, Inc.",
+    "eligibilityState": "eligible",
+    "displayOrder": 82,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/cobihe.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=5z0L0ba4r8k"
+  },
+  {
+    "title": "ANOMALITH",
+    "gotyYear": 2026,
+    "genre": "Shooter, Role-playing (RPG), Adventure",
+    "platforms": [
+      "Nintendo Switch 2",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-10-28",
+    "developer": "FuRyu",
+    "publisher": "FuRyu",
+    "eligibilityState": "eligible",
+    "displayOrder": 83,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc3jf.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=1hrRMm5horM"
+  },
+  {
+    "title": "Code Vein II",
+    "gotyYear": 2026,
+    "genre": "Role-playing (RPG)",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-01-29",
+    "developer": "Bandai Namco Studios, Shift",
+    "publisher": "Bandai Namco Entertainment",
+    "eligibilityState": "eligible",
+    "displayOrder": 84,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/co9xhi.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=mdD6dEhhges"
+  },
+  {
+    "title": "2XKO",
+    "gotyYear": 2026,
+    "genre": "Fighting",
+    "platforms": [
+      "Xbox Series X|S",
+      "PC (Microsoft Windows)",
+      "PlayStation 5"
+    ],
+    "release_date": "2026-01-20",
+    "developer": "Riot Games",
+    "publisher": "Riot Games",
+    "eligibilityState": "eligible",
+    "displayOrder": 85,
+    "cover_art": "https://images.igdb.com/igdb/image/upload/t_cover_big/coc7pp.jpg",
+    "youtube_video_trailer": "https://www.youtube.com/watch?v=9zNqyHAP9zc"
+  }
+]

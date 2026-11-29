@@ -1,0 +1,148 @@
+# Workflow plan template.
+# Written into <project>/workflow-plan.yaml by `awd-builder scaffold init <project>`.
+# Replace the example values, then run: awd-builder scaffold run <project>
+
+# Name of the workflow. Used in messages and in the eval file.
+name: ga-chronicles-go-force
+
+# CLI used by awd-builder to author canonical workflow components.
+# Supported generators: claude-code, opencode, codex, or antigravity (agy).
+generator: antigravity
+
+# Harnesses to sync the canonical workflow to. Skills use the Agent Skills
+# standard in .agents/skills wherever the harness supports it.
+harnesses:
+  # - claude-code
+  # - opencode
+  - codex
+  # - github-copilot
+  # - pi
+  # - cursor
+  - antigravity
+
+# Model accepted by the selected generator, used for authored files and eval
+# generation/analysis. Routing evals use the selected harness's configured
+# model. This is not copied into generated agents. Leave it out to use the
+# generator's default model.
+model: gemini-4-hydrogen-high
+
+# Canonical routes or wildcard patterns to omit when syncing to harnesses or migrating
+# from legacy .agents/ layouts. Use agent/<pattern>, skill/<pattern>, or
+# command/<pattern>; for example, skill/speckit-*.
+sync:
+  exclude:
+    - skill/speckit-*
+
+# Optional third-party skills to install via `npx skills add` during `scaffold run`.
+# Omit this to install the default helpers (skill-creator and command-creator),
+# or set `external_skills: []` to skip installing external skills.
+external_skills:
+  - repo: anthropics/skills
+    skill: skill-creator
+  - repo: softaworks/agent-toolkit
+    skill: command-creator
+
+# Canonical routes or wildcard patterns to leave out of routing eval generation and runs.
+# Use agent/<pattern>, skill/<pattern>, or command/<pattern>; for example, skill/speckit-*.
+evals:
+  exclude:
+    - skill/speckit-*
+    - skill/eval-creator
+    - skill/command-creator
+    - skill/skill-creator
+    - skill/awd-command-memory
+    - skill/workflow-memory
+
+# Folders to create in the project, relative to its root.
+folders:
+  - docs/metadata
+  - evals
+
+# Agents to create as canonical Markdown files under .agents/agents, then sync.
+agents:
+  - name: game-analyzer
+    description: Analyzes a list of games based on user criteria. Use when the user or agent asks for analysis of a game list base in csv file.
+    # Optional: model for this generated agent. This is separate from the
+    # top-level generator model. For an OpenCode target, use provider/model.
+    # model: sonnet
+    instructions: |
+      Read the csv file in docs folder for the initial list of games to analyze.
+      Clean the data first before using it.
+      Analyze each games based on the user criteria and load the `game-analyze` skill.
+      Provide a brief summary of the analysis and the cleaned csv file with the games that meet the criteria.
+      Save it all in `docs/metadata/`.
+      Handoff this summary and cleaned csv file to `metadata-generator` for metadata generation.
+  - name: metadata-generator
+    description: Generates metadata for a game based on the analysis summary. Use when the user or agent asks for generating metadata for a game. It will read the summary for analysis.
+    # Optional: model for this generated agent. This is separate from the
+    # top-level generator model. For an OpenCode target, use provider/model.
+    # model: sonnet
+    instructions: |
+      Read the analysis summary and the cleaned csv file from `docs/metadata/`.
+      Use the python script to generate the required metadata fields.
+      The script is located at `apps/scripts`.
+      Use the `metadata-extraction` skill during the process.
+      Save the metadata in `docs/metadata/` for all games.
+
+# Skills to create under .agents/skills using the Agent Skills standard.
+# The description is what the agent uses to decide when to load the skill, so make it specific.
+skills:
+  - name: game-analyze
+    description: Analyzes a game based on user criteria. Use when the agent needs to analyze a game and provide a brief summary.
+    instructions: |
+      Read the csv file containing the list of games to analyze.
+      Analyze each game based on the following criteria:
+      - Identify games that only release the target year.
+      - Remove games that are re-release, early access, port or remastered.
+      - If the game is fully released by the target year but was first launched as early access, include it in the list.
+      - Remake and expansions are accepted, keep it in the list.
+      - Identify a game with a niche following and check what is the fans reception of it.
+      - Include controversial games and identify it's controversy.
+      - Include games that is loved by fans but hated by critics and vice versa.
+      - If a game is not on the list but worth including, recommend it, include the details in the brief summary.
+      Generate a brief summary for each games in the list about 2-3 short sentences.
+      At the end of the brief summary, provide game recommendations that is not on the list and why it is worth including, make it short and concise.
+  - name: metadata-extraction
+    description: Extracts metadata for a game based on the analysis summary. Use when the agent needs to generate metadata for a game based on the analysis summary.
+    instructions: |
+      Read the brief summary generated by `game-analyzer` agent.
+      Read the cleaned csv file generated by `game-analyzer` agent.
+      Execute the python script and feed the cleaned csv file to query the required metadata fields for each game.
+      Generate the required metadata fields for each game:
+      - title
+      - genre
+      - platforms
+      - release date
+      - developer
+      - publisher
+      - cover art
+      - youtube video trailer or gameplay video
+      Only use metadata values that is available publicly and allowed, don't use scraped data to avoide legal issue.
+      Generate a json file (array) with the metadata of all games.
+      Use the format below for the json file:
+      [
+        {
+          "title": "Game Title",
+          "gotyYear": 2025,
+          "genre": "Game Genre",
+          "platforms": ["Platform 1", "Platform 2"],
+          "release_date": "YYYY-MM-DD",
+          "developer": "Developer Name",
+          "publisher": "Publisher Name",
+          "eligibilityState": "eligible",
+          "displayOrder": 1,
+          "cover_art": "URL to cover art image",
+          "youtube_video_trailer": "URL to YouTube video trailer or gameplay video, get the first video that is available, if not available, leave it empty"
+        },
+        ...
+      ]
+
+# Commands to create as canonical Markdown files under .agents/commands, then sync.
+# The built-in /memory command is scaffolded separately; do not name a custom command "memory".
+commands:
+  - name: process-game
+    description: Processes a game based on the analysis summary and generates metadata. Use when the agent needs to process a game and generate metadata for it.
+    instructions: |
+      Check if the required csv file is available in the docs folder, if not, ask the user to provide it.
+      Invoke the `game-analyzer` agent to analyze the games in the csv file and generate a brief summary.
+      Use the brief summary to invoke the `metadata-generator` agent to generate metadata for each game.

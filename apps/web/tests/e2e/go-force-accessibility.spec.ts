@@ -170,3 +170,45 @@ test("go and no-go result labels remain accessible in grayscale and dark theme",
     await cleanupGoForceFixture(service, sessionId || null, gotyYear, fixtureTitles);
   }
 });
+
+test("expanded import review and session metadata cards are keyboard accessible and responsive", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await signIn(page, "localadmin", "local-admin-password");
+  await page.goto("/admin/go-force");
+  await page.getByRole("tab", { name: "Annual games" }).click();
+
+  await page.getByLabel("Games JSON file").setInputFiles({
+    name: "a11y-import.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify([
+        {
+          title: `A11y Metadata ${Date.now()}`,
+          gotyYear: 2095,
+          genre: "Action",
+          platforms: ["PC", "PlayStation 5"],
+          release_date: "2095-11-19",
+          developer: "A11y Studio",
+          publisher: "A11y Publisher",
+          eligibilityState: "eligible",
+          displayOrder: 0,
+          cover_art: "https://example.test/a11y-cover.jpg",
+          youtube_video_trailer: "https://www.youtube.com/watch?v=QdBZY2fkU-0",
+        },
+      ]),
+    ),
+  });
+
+  await expect(page.getByRole("heading", { name: "Review import" })).toBeVisible();
+  const region = page.getByRole("region", { name: "Parsed annual game records" });
+  await region.focus();
+  await expect(region).toBeFocused();
+
+  const reviewAxe = await new AxeBuilder({ page }).withTags(tags).analyze();
+  expect(reviewAxe.violations).toEqual([]);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.locator("body").evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(390);
+});

@@ -6,28 +6,44 @@ import {
   parseAnnualGameImport,
 } from "@/features/go-force/annual-game-import";
 
+function validRecord(overrides: Record<string, unknown> = {}) {
+  return {
+    title: "Sample Game",
+    gotyYear: 2026,
+    genre: "Action",
+    platforms: ["PC"],
+    release_date: "2026-09-15",
+    developer: "Sample Studio",
+    publisher: "Sample Publisher",
+    eligibilityState: "eligible",
+    displayOrder: 1,
+    cover_art: "",
+    youtube_video_trailer: "",
+    ...overrides,
+  };
+}
+
 function importText(records: unknown[]) {
   return JSON.stringify(records);
 }
 
 describe("parseAnnualGameImport", () => {
-  it("parses valid records and applies eligibility and display-order defaults", () => {
+  it("parses valid 11-field records and trims text fields", () => {
     const result = parseAnnualGameImport(
       importText([
-        {
+        validRecord({
           title: "  First Game  ",
-          gotyYear: 2026,
           developer: "Studio One",
-          coverArtUrl: "https://example.com/first.jpg",
-        },
-        {
+          cover_art: "https://example.com/first.jpg",
+          youtube_video_trailer: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        }),
+        validRecord({
           title: "Second Game",
-          gotyYear: 2026,
           eligibilityState: "ineligible",
           displayOrder: 12,
           publisher: "Publisher Two",
           genre: "Adventure",
-        },
+        }),
       ]),
     );
 
@@ -40,43 +56,32 @@ describe("parseAnnualGameImport", () => {
       {
         title: "First Game",
         gotyYear: 2026,
+        genre: "Action",
+        platforms: ["PC"],
+        release_date: "2026-09-15",
+        developer: "Studio One",
+        publisher: "Sample Publisher",
         eligibilityState: "eligible",
         displayOrder: 1,
-        developer: "Studio One",
-        publisher: null,
-        genre: null,
-        coverArtUrl: "https://example.com/first.jpg",
+        cover_art: "https://example.com/first.jpg",
+        youtube_video_trailer: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
       },
       {
         title: "Second Game",
         gotyYear: 2026,
+        genre: "Adventure",
+        platforms: ["PC"],
+        release_date: "2026-09-15",
+        developer: "Sample Studio",
+        publisher: "Publisher Two",
         eligibilityState: "ineligible",
         displayOrder: 12,
-        developer: null,
-        publisher: "Publisher Two",
-        genre: "Adventure",
-        coverArtUrl: null,
+        cover_art: null,
+        youtube_video_trailer: null,
       },
     ]);
     expect(result.addCount).toBe(2);
     expect(result.skipCount).toBe(0);
-  });
-
-  it("defaults display order to the original file position", () => {
-    const result = parseAnnualGameImport(
-      importText([
-        { gotyYear: 2026 },
-        { title: "Second", gotyYear: 2026 },
-      ]),
-    );
-
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.records).toHaveLength(1);
-    expect(result.records[0]?.displayOrder).toBe(2);
-    expect(result.invalidRecords).toEqual([
-      { position: 1, messages: ["Add a game title."] },
-    ]);
   });
 
   it("rejects malformed JSON, non-array roots, and empty arrays", () => {
@@ -99,7 +104,7 @@ describe("parseAnnualGameImport", () => {
   });
 
   it("rejects files over 512 KiB before parsing", () => {
-    const result = parseAnnualGameImport(importText([{ title: "Game", gotyYear: 2026 }]), {
+    const result = parseAnnualGameImport(importText([validRecord({ title: "Game" })]), {
       byteLength: ANNUAL_GAME_IMPORT_MAX_BYTES + 1,
     });
 
@@ -110,10 +115,9 @@ describe("parseAnnualGameImport", () => {
   });
 
   it("rejects more than 500 records", () => {
-    const records = Array.from({ length: ANNUAL_GAME_IMPORT_MAX_RECORDS + 1 }, (_, index) => ({
-      title: `Game ${index + 1}`,
-      gotyYear: 2026,
-    }));
+    const records = Array.from({ length: ANNUAL_GAME_IMPORT_MAX_RECORDS + 1 }, (_, index) =>
+      validRecord({ title: `Game ${index + 1}`, displayOrder: index }),
+    );
 
     expect(parseAnnualGameImport(importText(records))).toEqual({
       ok: false,
@@ -124,8 +128,8 @@ describe("parseAnnualGameImport", () => {
   it("rejects a file that mixes GOTY years", () => {
     const result = parseAnnualGameImport(
       importText([
-        { title: "One", gotyYear: 2026 },
-        { title: "Two", gotyYear: 2027 },
+        validRecord({ title: "One", gotyYear: 2026 }),
+        validRecord({ title: "Two", gotyYear: 2027 }),
       ]),
     );
 
@@ -138,12 +142,12 @@ describe("parseAnnualGameImport", () => {
   it("reports positioned findings for invalid field values", () => {
     const result = parseAnnualGameImport(
       importText([
-        { title: "", gotyYear: 2026 },
-        { title: "Bad Year", gotyYear: 1999 },
-        { title: "Bad Eligibility", gotyYear: 2026, eligibilityState: "maybe" },
-        { title: "Bad Order", gotyYear: 2026, displayOrder: 10001 },
-        { title: "Bad Cover", gotyYear: 2026, coverArtUrl: "ftp://example.com/cover.jpg" },
-        { title: "Too Long Developer", gotyYear: 2026, developer: "x".repeat(161) },
+        validRecord({ title: "" }),
+        validRecord({ title: "Bad Year", gotyYear: 1999 }),
+        validRecord({ title: "Bad Eligibility", eligibilityState: "maybe" }),
+        validRecord({ title: "Bad Order", displayOrder: 10001 }),
+        validRecord({ title: "Bad Cover", cover_art: "ftp://example.com/cover.jpg" }),
+        validRecord({ title: "Too Long Developer", developer: "x".repeat(161) }),
       ]),
     );
 
@@ -151,14 +155,12 @@ describe("parseAnnualGameImport", () => {
     if (!result.ok) return;
     expect(result.records).toEqual([]);
     expect(result.invalidRecords.map((issue) => issue.position)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(result.invalidRecords[0]?.messages).toContain("Add a game title.");
-    expect(result.invalidRecords[1]?.messages).toContain("Choose a year from 2000 onward.");
-    expect(result.invalidRecords[2]?.messages.length).toBeGreaterThan(0);
-    expect(result.invalidRecords[3]?.messages.length).toBeGreaterThan(0);
-    expect(result.invalidRecords[4]?.messages).toContain("Enter an http or https cover-art URL.");
-    expect(result.invalidRecords[5]?.messages).toEqual([
-      expect.stringContaining("160"),
-    ]);
+    expect(result.invalidRecords[0]?.messages.join(" ")).toContain("title");
+    expect(result.invalidRecords[1]?.messages.join(" ")).toContain("gotyYear");
+    expect(result.invalidRecords[2]?.messages.join(" ")).toContain("eligibilityState");
+    expect(result.invalidRecords[3]?.messages.join(" ")).toContain("displayOrder");
+    expect(result.invalidRecords[4]?.messages.join(" ")).toContain("cover_art");
+    expect(result.invalidRecords[5]?.messages.join(" ")).toContain("160");
     expect(result.addCount).toBe(0);
   });
 
@@ -177,9 +179,9 @@ describe("parseAnnualGameImport", () => {
   it("skips case- and whitespace-insensitive duplicate titles within the file", () => {
     const result = parseAnnualGameImport(
       importText([
-        { title: "Hollow Knight", gotyYear: 2026 },
-        { title: "  hollow KNIGHT ", gotyYear: 2026 },
-        { title: "Celeste", gotyYear: 2026 },
+        validRecord({ title: "Hollow Knight" }),
+        validRecord({ title: "  hollow KNIGHT " }),
+        validRecord({ title: "Celeste" }),
       ]),
     );
 
@@ -200,9 +202,9 @@ describe("parseAnnualGameImport", () => {
     ];
     const result = parseAnnualGameImport(
       importText([
-        { title: " hollow knight ", gotyYear: 2026 },
-        { title: "Celeste", gotyYear: 2026 },
-        { title: "Celeste", gotyYear: 2026 },
+        validRecord({ title: " hollow knight " }),
+        validRecord({ title: "Celeste" }),
+        validRecord({ title: "Celeste" }),
       ]),
       { existingGames },
     );
@@ -220,7 +222,7 @@ describe("parseAnnualGameImport", () => {
 
   it("allows a title that exists for a different year", () => {
     const result = parseAnnualGameImport(
-      importText([{ title: "Celeste", gotyYear: 2026 }]),
+      importText([validRecord({ title: "Celeste" })]),
       { existingGames: [{ goty_year: 2025, title: "Celeste" }] },
     );
 

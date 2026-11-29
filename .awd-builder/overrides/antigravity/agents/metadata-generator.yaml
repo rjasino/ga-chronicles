@@ -1,0 +1,17 @@
+# Harness-specific metadata for the 'metadata-generator' agent (antigravity).
+# Uncomment and edit the fields you need, then run awd-builder sync.
+# Override values take precedence over generated metadata; null removes a generated field.
+# mainAgent: true
+subagent: true
+# commandExecutionPolicy: sandbox  # off | auto | eager | sandbox
+tools:
+  - view_file
+  - read_file
+  - write_file
+  - grep_search
+  - run_command
+skills:
+  - skills/metadata-extraction
+# plugins: []
+# mcpServers: []
+# Set model on the agent in workflow-plan.yaml (inherit, flash, or pro), or override here.

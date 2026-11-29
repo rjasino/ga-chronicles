@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "files": {
+    ".codex/agents/game-analyzer.toml": "492e0d3fddce2e4c36d6a3ee25294c2dc51851db9b36548e255765285ad643ca",
+    ".codex/agents/metadata-generator.toml": "f2b4efa718871f7f7a9cdd814540d1f7e364fde24aeb560172f94efc5542fb52",
+    ".agents/agents/game-analyzer.md": "754fe998cfd311ee975d7170bebf7813fd2be126e57425fa1a5274a726609c63",
+    ".agents/agents/metadata-generator.md": "5be6054c26ce432fadbab5451cd0c44e49076d38493f8f2e19ca4afa9bc05f69",
+    ".agents/skills/awd-command-memory/SKILL.md": "59a80f4a77531a62130972a4b87d67cb38c16fe63aac698d96c2e7d1613265d4",
+    ".agents/skills/awd-command-process-game/SKILL.md": "ab1debc7465fbcdfc21b23ca2efa69e6bc7a7c775dd3f12c34f32f114412445f",
+    ".agents/skills/game-analyze/SKILL.md": "32aedbb74f4e25e8cde061932d2793c2bef47c503c92a2d807991d850d91f3b0",
+    ".agents/skills/metadata-extraction/SKILL.md": "627c8e1aff7c3775ad428d2e81ff224f506be5d7609c0109ec81671483e13bbb",
+    ".agents/skills/workflow-memory/SKILL.md": "69e78c14a49f5800ab08d37bf17fdc522f569cfa4724da8f95628779576591a5"
+  }
+}

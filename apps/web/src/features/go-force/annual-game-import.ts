@@ -1,4 +1,3 @@
-import { annualGameInputSchema } from "@/features/go-force/admin-schemas";
 import type { AnnualGameEligibility } from "@/features/go-force/types";
 
 /** Maximum accepted JSON file size: 512 KiB. */
@@ -10,12 +9,15 @@ export const ANNUAL_GAME_IMPORT_MAX_RECORDS = 500;
 export type AnnualGameImportRecord = {
   title: string;
   gotyYear: number;
+  genre: string;
+  platforms: string[];
+  release_date: string;
+  developer: string;
+  publisher: string;
   eligibilityState: AnnualGameEligibility;
   displayOrder: number;
-  developer: string | null;
-  publisher: string | null;
-  genre: string | null;
-  coverArtUrl: string | null;
+  cover_art: string | null;
+  youtube_video_trailer: string | null;
 };
 
 export type AnnualGameImportIssue = {
@@ -66,8 +68,6 @@ export type AnnualGameImportOptions = {
   byteLength?: number;
 };
 
-const importRecordSchema = annualGameInputSchema.omit({ id: true });
-
 /** Normalizes a title for the case-insensitive, trimmed uniqueness rule. */
 export function annualGameImportTitleKey(title: string): string {
   return title.trim().toLocaleLowerCase();
@@ -81,8 +81,232 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function recordMessages(messages: string[]): string[] {
-  return Array.from(new Set(messages.filter(Boolean)));
+function validateRequiredText(
+  entry: Record<string, unknown>,
+  field: string,
+  maxLength: number,
+  messages: string[],
+): string | null {
+  if (!Object.hasOwn(entry, field) || typeof entry[field] !== "string") {
+    messages.push(`${field} is required and must be a text value.`);
+    return null;
+  }
+  const trimmed = entry[field].trim();
+  if (trimmed.length === 0 || trimmed.length > maxLength) {
+    messages.push(`${field} must be 1 to ${maxLength} characters.`);
+    return null;
+  }
+  return trimmed;
+}
+
+function validatePlatforms(entry: Record<string, unknown>, messages: string[]): string[] | null {
+  if (!Object.hasOwn(entry, "platforms") || !Array.isArray(entry.platforms)) {
+    messages.push("platforms is required and must be an array of text values.");
+    return null;
+  }
+  if (entry.platforms.length === 0) {
+    messages.push("platforms must contain at least one platform.");
+    return null;
+  }
+
+  const normalized: string[] = [];
+  const seen = new Set<string>();
+  let hasInvalidItem = false;
+  let hasDuplicate = false;
+
+  for (const item of entry.platforms) {
+    if (typeof item !== "string") {
+      hasInvalidItem = true;
+      continue;
+    }
+    const trimmed = item.trim();
+    if (!trimmed) {
+      hasInvalidItem = true;
+      continue;
+    }
+    const key = trimmed.toLocaleLowerCase();
+    if (seen.has(key)) {
+      hasDuplicate = true;
+      continue;
+    }
+    seen.add(key);
+    normalized.push(trimmed);
+  }
+
+  if (hasInvalidItem) {
+    messages.push("platforms must contain only nonblank text values.");
+  }
+  if (hasDuplicate) {
+    messages.push("platforms must not contain duplicate platform names.");
+  }
+  if (hasInvalidItem || hasDuplicate) return null;
+
+  return normalized;
+}
+
+function validateReleaseDate(entry: Record<string, unknown>, messages: string[]): string | null {
+  if (!Object.hasOwn(entry, "release_date") || typeof entry.release_date !== "string") {
+    messages.push("release_date is required and must be a YYYY-MM-DD date.");
+    return null;
+  }
+  const trimmed = entry.release_date.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) {
+    messages.push("release_date must be a valid calendar date in YYYY-MM-DD format.");
+    return null;
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    messages.push("release_date must be a valid calendar date in YYYY-MM-DD format.");
+    return null;
+  }
+
+  return trimmed;
+}
+
+function parseHttpUrl(value: string): URL | null {
+  if (value.length > 2048) return null;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function isYouTubeHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  return (
+    host === "youtube.com" ||
+    host.endsWith(".youtube.com") ||
+    host === "youtu.be" ||
+    host.endsWith(".youtu.be")
+  );
+}
+
+function validateOptionalUrl(
+  entry: Record<string, unknown>,
+  field: "cover_art" | "youtube_video_trailer",
+  messages: string[],
+): string | null | undefined {
+  if (!Object.hasOwn(entry, field) || typeof entry[field] !== "string") {
+    messages.push(`${field} is required (use "" when unavailable).`);
+    return undefined;
+  }
+  const trimmed = entry[field].trim();
+  if (trimmed === "") return null;
+
+  const parsed = parseHttpUrl(trimmed);
+  if (!parsed) {
+    messages.push(`${field} must be blank or a valid http/https URL.`);
+    return undefined;
+  }
+
+  if (field === "youtube_video_trailer" && !isYouTubeHost(parsed.hostname)) {
+    messages.push("youtube_video_trailer must be blank or a YouTube URL (youtube.com or youtu.be).");
+    return undefined;
+  }
+
+  return trimmed;
+}
+
+function validateImportRecord(entry: Record<string, unknown>): {
+  record: AnnualGameImportRecord | null;
+  messages: string[];
+} {
+  const messages: string[] = [];
+
+  const title = validateRequiredText(entry, "title", 200, messages);
+
+  let gotyYear: number | null = null;
+  if (
+    !Object.hasOwn(entry, "gotyYear") ||
+    typeof entry.gotyYear !== "number" ||
+    !Number.isInteger(entry.gotyYear) ||
+    entry.gotyYear < 2000 ||
+    entry.gotyYear > 2100
+  ) {
+    messages.push("gotyYear is required and must be a whole number from 2000 to 2100.");
+  } else {
+    gotyYear = entry.gotyYear;
+  }
+
+  const genre = validateRequiredText(entry, "genre", 120, messages);
+  const platforms = validatePlatforms(entry, messages);
+  const releaseDate = validateReleaseDate(entry, messages);
+  const developer = validateRequiredText(entry, "developer", 160, messages);
+  const publisher = validateRequiredText(entry, "publisher", 160, messages);
+
+  let eligibilityState: AnnualGameEligibility | null = null;
+  if (
+    !Object.hasOwn(entry, "eligibilityState") ||
+    (entry.eligibilityState !== "eligible" && entry.eligibilityState !== "ineligible")
+  ) {
+    messages.push("eligibilityState is required and must be 'eligible' or 'ineligible'.");
+  } else {
+    eligibilityState = entry.eligibilityState;
+  }
+
+  let displayOrder: number | null = null;
+  if (
+    !Object.hasOwn(entry, "displayOrder") ||
+    typeof entry.displayOrder !== "number" ||
+    !Number.isInteger(entry.displayOrder) ||
+    entry.displayOrder < 0 ||
+    entry.displayOrder > 10000
+  ) {
+    messages.push("displayOrder is required and must be a whole number from 0 to 10000.");
+  } else {
+    displayOrder = entry.displayOrder;
+  }
+
+  const coverArt = validateOptionalUrl(entry, "cover_art", messages);
+  const trailer = validateOptionalUrl(entry, "youtube_video_trailer", messages);
+
+  if (
+    messages.length > 0 ||
+    title === null ||
+    gotyYear === null ||
+    genre === null ||
+    platforms === null ||
+    releaseDate === null ||
+    developer === null ||
+    publisher === null ||
+    eligibilityState === null ||
+    displayOrder === null ||
+    coverArt === undefined ||
+    trailer === undefined
+  ) {
+    return { record: null, messages: Array.from(new Set(messages)) };
+  }
+
+  return {
+    record: {
+      title,
+      gotyYear,
+      genre,
+      platforms,
+      release_date: releaseDate,
+      developer,
+      publisher,
+      eligibilityState,
+      displayOrder,
+      cover_art: coverArt,
+      youtube_video_trailer: trailer,
+    },
+    messages: [],
+  };
 }
 
 /**
@@ -131,38 +355,13 @@ export function parseAnnualGameImport(
       return;
     }
 
-    const parsed = importRecordSchema.safeParse({
-      title: entry.title ?? "",
-      gotyYear: entry.gotyYear,
-      eligibilityState: entry.eligibilityState ?? "eligible",
-      displayOrder: entry.displayOrder ?? position,
-      developer: entry.developer,
-      publisher: entry.publisher,
-      genre: entry.genre,
-      coverArtUrl: entry.coverArtUrl,
-    });
-
-    if (!parsed.success) {
-      invalidRecords.push({
-        position,
-        messages: recordMessages(parsed.error.issues.map((issue) => issue.message)),
-      });
+    const { record, messages } = validateImportRecord(entry);
+    if (!record) {
+      invalidRecords.push({ position, messages });
       return;
     }
 
-    records.push({
-      position,
-      record: {
-        title: parsed.data.title,
-        gotyYear: parsed.data.gotyYear,
-        eligibilityState: parsed.data.eligibilityState,
-        displayOrder: parsed.data.displayOrder ?? position,
-        developer: parsed.data.developer ?? null,
-        publisher: parsed.data.publisher ?? null,
-        genre: parsed.data.genre ?? null,
-        coverArtUrl: parsed.data.coverArtUrl ?? null,
-      },
-    });
+    records.push({ position, record });
   });
 
   const years = Array.from(new Set(records.map(({ record }) => record.gotyYear)));

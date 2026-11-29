@@ -1,6 +1,23 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
+function validImportRecord(overrides: Record<string, unknown> = {}) {
+  return {
+    title: "Sample Game",
+    gotyYear: 2026,
+    genre: "Action",
+    platforms: ["PC"],
+    release_date: "2026-09-15",
+    developer: "Sample Studio",
+    publisher: "Sample Publisher",
+    eligibilityState: "eligible",
+    displayOrder: 1,
+    cover_art: "",
+    youtube_video_trailer: "",
+    ...overrides,
+  };
+}
+
 function gamesJsonFile(records: unknown[], name = "annual-games.json") {
   return {
     name,
@@ -267,8 +284,8 @@ test("admins import a valid annual-game JSON file and can still add one game man
 
   await page.getByLabel("Games JSON file").setInputFiles(
     gamesJsonFile([
-      { title: firstTitle, gotyYear: year },
-      {
+      validImportRecord({ title: firstTitle, gotyYear: year }),
+      validImportRecord({
         title: secondTitle,
         gotyYear: year,
         eligibilityState: "ineligible",
@@ -276,8 +293,11 @@ test("admins import a valid annual-game JSON file and can still add one game man
         developer: "Import Studio",
         publisher: "Import Publisher",
         genre: "Strategy",
-        coverArtUrl: "https://example.test/import-cover.webp",
-      },
+        platforms: ["PlayStation 5", "PC"],
+        release_date: "2026-10-15",
+        cover_art: "https://example.test/import-cover.webp",
+        youtube_video_trailer: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      }),
     ]),
   );
 
@@ -326,20 +346,20 @@ test("invalid files and records never change the annual list", async ({ page }) 
 
   await fileInput.setInputFiles(
     gamesJsonFile([
-      { title: "Mixed Year One", gotyYear: 2030 },
-      { title: "Mixed Year Two", gotyYear: 2031 },
+      validImportRecord({ title: "Mixed Year One", gotyYear: 2030 }),
+      validImportRecord({ title: "Mixed Year Two", gotyYear: 2031 }),
     ]),
   );
   await expect(page.getByText("All records in the file must use the same GOTY year.")).toBeVisible();
 
   await fileInput.setInputFiles(
     gamesJsonFile([
-      { title: "", gotyYear: 2030 },
-      { title: "Valid Companion", gotyYear: 2030 },
+      validImportRecord({ title: "", gotyYear: 2030 }),
+      validImportRecord({ title: "Valid Companion", gotyYear: 2030 }),
     ]),
   );
   await expect(page.getByText("Fix these records before importing:")).toBeVisible();
-  await expect(page.getByText(/Record 1: Add a game title\./)).toBeVisible();
+  await expect(page.getByText(/Record 1:.*title/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Confirm import" })).toBeDisabled();
 
   await fileInput.setInputFiles({
@@ -370,9 +390,9 @@ test("admins skip duplicates and can cancel a review without saving", async ({ p
 
   const rowsBefore = await page.locator("tr[data-game-id]").count();
   const duplicateFile = gamesJsonFile([
-    { title: `  ${existingTitle.toUpperCase()} `, gotyYear: year },
-    { title: newTitle, gotyYear: year },
-    { title: ` ${newTitle.toLowerCase()} `, gotyYear: year },
+    validImportRecord({ title: `  ${existingTitle.toUpperCase()} `, gotyYear: year }),
+    validImportRecord({ title: newTitle, gotyYear: year }),
+    validImportRecord({ title: ` ${newTitle.toLowerCase()} `, gotyYear: year }),
   ]);
 
   await page.getByLabel("Games JSON file").setInputFiles(duplicateFile);
@@ -424,7 +444,7 @@ test("importing another annual game does not rewrite a started session snapshot"
   const laterTitle = `Snapshot Later ${runId}`;
 
   await page.getByLabel("Games JSON file").setInputFiles(
-    gamesJsonFile([{ title: seedTitle, gotyYear: year }]),
+    gamesJsonFile([validImportRecord({ title: seedTitle, gotyYear: year })]),
   );
   await page.getByRole("button", { name: "Confirm import" }).click();
   await expect(page.getByText("Added 1 game. Skipped 0 duplicate games.")).toBeVisible();
@@ -445,7 +465,7 @@ test("importing another annual game does not rewrite a started session snapshot"
 
   await openAnnualGames(page);
   await page.getByLabel("Games JSON file").setInputFiles(
-    gamesJsonFile([{ title: laterTitle, gotyYear: year }]),
+    gamesJsonFile([validImportRecord({ title: laterTitle, gotyYear: year })]),
   );
   await page.getByRole("button", { name: "Confirm import" }).click();
   await expect(page.getByText("Added 1 game. Skipped 0 duplicate games.")).toBeVisible();

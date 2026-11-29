@@ -26,3 +26,7 @@ Thumbs.db
 
 .vercel
 AlnTuxt5ux4hofyL - supabase db password
+# Private awd-builder workflow memory
+/.awd-builder/memory/
+# Local awd-builder active harness state
+/.awd-builder/state.json

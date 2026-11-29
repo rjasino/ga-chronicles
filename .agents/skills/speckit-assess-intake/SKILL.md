@@ -1,19 +1,16 @@
 ---
 name: speckit-assess-intake
-description: Capture and normalize a raw idea (text, URL, ticket, or codebase pointer)
-  into an intake note
+description: Capture and normalize a raw idea (text, URL, ticket, or codebase pointer) into an intake note
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: spec-kit-core
-  source: extension:assess
+  source: assess:commands/speckit.assess.intake.md
   version: 1.0.1
 ---
 
-# Assess Intake Skill
-
 # Intake an Idea
 
-Capture a raw idea — however rough — and normalize it into a single **intake note** at `.specify/assessments/<slug>/intake.md`. This is the front door of the assessment pipeline: it records *what the idea is and where it came from* without judging it yet. Later stages (`$speckit-assess-research`, `$speckit-assess-define`, `$speckit-assess-shape`, `$speckit-assess-decide`) build on it, and only survivors reach `$speckit-specify`.
+Capture a raw idea — however rough — and normalize it into a single **intake note** at `.specify/assessments/<slug>/intake.md`. This is the front door of the assessment pipeline: it records *what the idea is and where it came from* without judging it yet. Later stages (`/speckit-assess-research`, `/speckit-assess-define`, `/speckit-assess-shape`, `/speckit-assess-decide`) build on it, and only survivors reach `/speckit-specify`.
 
 Intake **captures; it does not evaluate or solutionize.** No feasibility verdicts, no design. Just a clean, faithful record of the idea and its origin.
 
@@ -118,7 +115,7 @@ Record in `intake.md`: the **sanitized URL** (strip any `user:password@` userinf
 7. **Report back** with:
    - The slug, on its own line (e.g. `Slug: <ASSESS_SLUG>`), so later stages reuse it from context.
    - The path `.specify/assessments/<ASSESS_SLUG>/intake.md`.
-   - The next suggested step: `$speckit-assess-research slug=<ASSESS_SLUG>` (or `$speckit-assess-define` if the idea is already well-understood and needs no evidence-gathering).
+   - The next suggested step: `/speckit-assess-research slug=<ASSESS_SLUG>` (or `/speckit-assess-define` if the idea is already well-understood and needs no evidence-gathering).
 
 ## Guardrails
 

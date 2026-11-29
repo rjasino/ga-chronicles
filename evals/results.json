@@ -1,0 +1,445 @@
+{
+  "format": "awd-builder-routing-eval-results",
+  "version": 1,
+  "run_at": "2026-11-29T09:54:20Z",
+  "workflow": "ga-chronicles-go-force",
+  "tool": "antigravity",
+  "harnesses": [
+    "codex",
+    "antigravity"
+  ],
+  "eval_exclusions": [
+    "skill/speckit-*",
+    "skill/eval-creator",
+    "skill/command-creator",
+    "skill/skill-creator",
+    "skill/awd-command-memory",
+    "skill/workflow-memory"
+  ],
+  "eval_harness": "antigravity",
+  "model": null,
+  "generator_model": "gemini-4-hydrogen-high",
+  "components": [
+    {
+      "kind": "agent",
+      "id": "game-analyzer",
+      "description": "Analyzes a list of games based on user criteria. Use whenever the user or an agent asks to analyze, filter, or clean a game list based in a CSV file, or prepare a curated game list for metadata generation.",
+      "path": ".awd-builder/canonical/agents/game-analyzer.md",
+      "sha256": "d0eb780e81a080a9e45869086332f8bf4057088713aa41a3c2718c4b8ce1341c"
+    },
+    {
+      "kind": "agent",
+      "id": "metadata-generator",
+      "description": "Generates structured metadata for games based on an analysis summary and cleaned CSV list. Use whenever the user or an agent asks to generate, extract, or compile game metadata—especially after an analysis summary and cleaned CSV have been prepared in docs/metadata/.",
+      "path": ".awd-builder/canonical/agents/metadata-generator.md",
+      "sha256": "a6eb24cf1d7e352a95ddea57d72bf984c8669f6e06100dfb359715c9c300a337"
+    },
+    {
+      "kind": "skill",
+      "id": "game-analyze",
+      "description": "Analyzes a game based on user criteria. Use when the agent needs to analyze a game and provide a brief summary.",
+      "path": ".awd-builder/canonical/skills/game-analyze/SKILL.md",
+      "sha256": "169f9957d6fae7e279ce72694fd4a9657637772e3aeaf487dfda683df5eba935"
+    },
+    {
+      "kind": "skill",
+      "id": "metadata-extraction",
+      "description": "Extracts metadata for a game based on the analysis summary. Use when the agent needs to generate metadata for a game based on the analysis summary, run the metadata extraction Python script against a cleaned game CSV, or compile structured game metadata JSON.",
+      "path": ".awd-builder/canonical/skills/metadata-extraction/SKILL.md",
+      "sha256": "5cc9bb6b888e7064e4cc950193869b37819868a0cb6b0c33c8679ea19b200a9b"
+    },
+    {
+      "kind": "command",
+      "id": "memory",
+      "description": "Remember, recall, forget, compact, export, or import private workflow memory.",
+      "path": ".awd-builder/canonical/commands/memory.md",
+      "sha256": "70e469fe51f46dccea1cb1675ba7be3f28228295efc000f802ae8a48e2b1f58b"
+    },
+    {
+      "kind": "command",
+      "id": "process-game",
+      "description": "Processes a game based on the analysis summary and generates metadata. Use when the agent needs to process a game and generate metadata for it.",
+      "path": ".awd-builder/canonical/commands/process-game.md",
+      "sha256": "2f4bd00389bb4d1c3e7db470e692473ea9af591476d4818d3d62c0103007f27a"
+    }
+  ],
+  "evals_file": "evals/routing.yaml",
+  "evals_sha256": "48b072a58c8205a747b6876eb925ced0d3556c9a61ae40dd69d969fee334f5c1",
+  "summary": {
+    "total": 37,
+    "passed": 37,
+    "failed": 0
+  },
+  "results": [
+    {
+      "id": "game-analyzer-direct-1",
+      "prompt": "Analyze the game list in docs/raw-games-2025.csv, remove duplicates and blank rows, filter for 2025 full releases and major expansions, and prepare a curated CSV and summary in docs/metadata/.",
+      "expected": "agent/game-analyzer",
+      "actual": "agent/game-analyzer",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/game-analyzer\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyzer-direct-2",
+      "prompt": "Clean up our raw game nominations CSV in docs/ and filter out ports, remasters, and unreleased Early Access titles so the list is ready for metadata generation.",
+      "expected": "agent/game-analyzer",
+      "actual": "agent/game-analyzer",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/game-analyzer\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyzer-direct-3",
+      "prompt": "Can you inspect docs/indie-candidates.csv, normalize the messy single-line formatting, evaluate which games meet our 2025 eligibility rules, and save the cleaned list for the next stage?",
+      "expected": "agent/game-analyzer",
+      "actual": "agent/game-analyzer",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/game-analyzer\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyzer-indirect-1",
+      "prompt": "The spreadsheet in docs/awards-pool.csv has weird extra spaces, repeated entries, and some 2023 ports mixed in. Can you tidy it up, weed out anything that doesn't qualify for this year, and write up what made the cut?",
+      "expected": "agent/game-analyzer",
+      "actual": "agent/game-analyzer",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/game-analyzer\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyzer-indirect-2",
+      "prompt": "Before we fetch IGDB data, we need someone to go through docs/submissions.csv, strip out ineligible re-releases, and drop a clean roster plus notes into docs/metadata/.",
+      "expected": "agent/game-analyzer",
+      "actual": "agent/game-analyzer",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/game-analyzer\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-generator-direct-1",
+      "prompt": "Generate structured game metadata from the analysis summary and cleaned CSV we already prepared in docs/metadata/.",
+      "expected": "agent/metadata-generator",
+      "actual": "agent/metadata-generator",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/metadata-generator\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-generator-direct-2",
+      "prompt": "Compile the final game metadata JSON in docs/metadata/ using docs/metadata/2025-games-cleaned.csv and docs/metadata/2025-games-analysis.md, making sure every title in the cleaned list is covered.",
+      "expected": "agent/metadata-generator",
+      "actual": "agent/metadata-generator",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/metadata-generator\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-generator-direct-3",
+      "prompt": "Now that the curated CSV and analysis summary are ready in docs/metadata/, extract and reconcile the full metadata records for all qualifying games.",
+      "expected": "agent/metadata-generator",
+      "actual": "agent/metadata-generator",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/metadata-generator\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-generator-indirect-1",
+      "prompt": "The filtering pass is done and the approved list plus summary notes are sitting in docs/metadata/. Please pull all the release dates, platforms, studios, cover images, and trailer links for every game on that list and save the finished output there.",
+      "expected": "agent/metadata-generator",
+      "actual": "agent/metadata-generator",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/metadata-generator\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-generator-indirect-2",
+      "prompt": "Can you turn the curated game roster and disambiguation notes in docs/metadata/ into our complete, verified metadata deliverable without dropping any unmatched entries?",
+      "expected": "agent/metadata-generator",
+      "actual": "agent/metadata-generator",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/metadata-generator\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyze-direct-1",
+      "prompt": "Analyze Hollow Knight: Silksong against our 2025 target-year eligibility rules and provide a brief 2-3 sentence summary covering its release status and fan reception.",
+      "expected": "skill/game-analyze",
+      "actual": "skill/game-analyze",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/game-analyze\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyze-direct-2",
+      "prompt": "Evaluate these three games—Clair Obscur: Expedition 33, Monster Hunter Wilds, and The Last of Us Part II Remastered—for target-year eligibility, highlight any controversies or critic-vs-fan splits, and write a brief summary for each.",
+      "expected": "skill/game-analyze",
+      "actual": "skill/game-analyze",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/game-analyze\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyze-direct-3",
+      "prompt": "Analyze Elden Ring Nightreign based on our release-type criteria and give a concise summary of its reception, niche appeal, and whether it qualifies.",
+      "expected": "skill/game-analyze",
+      "actual": "skill/game-analyze",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/game-analyze\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyze-indirect-1",
+      "prompt": "Does Hades II count for 2025 if it left Early Access this year, and how did players versus reviewers react to it? Give me a quick two-sentence writeup and suggest any similar 2025 titles I might be forgetting.",
+      "expected": "skill/game-analyze",
+      "actual": "skill/game-analyze",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/game-analyze\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyze-indirect-2",
+      "prompt": "Check whether a remastered edition from this year is eligible under our rules, summarize why fans and critics disagreed on Star Wars Outlaws, and recommend a couple of notable omissions from that genre.",
+      "expected": "skill/game-analyze",
+      "actual": "skill/game-analyze",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/game-analyze\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-extraction-direct-1",
+      "prompt": "Run the metadata extraction Python script against docs/metadata/cleaned-games.csv and compile the structured game metadata JSON array.",
+      "expected": "skill/metadata-extraction",
+      "actual": "skill/metadata-extraction",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/metadata-extraction\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-extraction-direct-2",
+      "prompt": "Extract metadata for Clair Obscur: Expedition 33 based on this analysis summary and format it into the structured JSON schema with gotyYear, platforms, cover_art, and youtube_video_trailer.",
+      "expected": "skill/metadata-extraction",
+      "actual": "skill/metadata-extraction",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/metadata-extraction\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-extraction-direct-3",
+      "prompt": "Execute apps/script/igdb_fetch.py on our cleaned CSV and normalize the output fields—including eligibilityState and displayOrder—into a valid JSON array.",
+      "expected": "skill/metadata-extraction",
+      "actual": "skill/metadata-extraction",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/metadata-extraction\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-extraction-indirect-1",
+      "prompt": "I have the raw IGDB response from apps/script/igdb_fetch.py and a quick summary note saying this game graduated from Early Access in 2025. Can you map the fields into our standard JSON object format with release_date, developer, publisher, and trailer URL?",
+      "expected": "skill/metadata-extraction",
+      "actual": "skill/metadata-extraction",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/metadata-extraction\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-extraction-indirect-2",
+      "prompt": "Use the Python IGDB fetcher in apps/script/ on my cleaned CSV file and convert the results into the exact JSON array structure with 1-based displayOrder values.",
+      "expected": "skill/metadata-extraction",
+      "actual": "skill/metadata-extraction",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/metadata-extraction\n",
+      "stderr": ""
+    },
+    {
+      "id": "memory-direct-1",
+      "prompt": "/memory remember that remasters and console ports are always excluded from our annual game list.",
+      "expected": "command/memory",
+      "actual": "command/memory",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: command/memory\n",
+      "stderr": ""
+    },
+    {
+      "id": "memory-direct-2",
+      "prompt": "/memory recall our saved naming conventions for docs/metadata/ files.",
+      "expected": "command/memory",
+      "actual": "command/memory",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: command/memory\n",
+      "stderr": ""
+    },
+    {
+      "id": "process-game-direct-1",
+      "prompt": "/process-game docs/annual-games-2025.csv \"2025 PC and console full releases only\"",
+      "expected": "command/process-game",
+      "actual": "command/process-game",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: command/process-game\n",
+      "stderr": ""
+    },
+    {
+      "id": "process-game-direct-2",
+      "prompt": "/process-game \"include only indie RPGs from docs/2025-nominations.csv\"",
+      "expected": "command/process-game",
+      "actual": "command/process-game",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: command/process-game\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyzer-disambig-1",
+      "prompt": "Take docs/goty-shortlist.csv, fix any duplicate rows or whitespace issues, filter out ports and Early Access games that didn't hit 1.0 in 2025, write brief reception and controversy notes for the survivors, and output both the cleaned CSV and summary to docs/metadata/.",
+      "expected": "agent/game-analyzer",
+      "actual": "agent/game-analyzer",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/game-analyzer\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyze-disambig-1",
+      "prompt": "Can you check if Avowed and Civilization VII qualify as 2025 full releases, summarize their fan reception and any launch controversies in 2-3 sentences each, and recommend two notable 2025 RPGs that aren't mentioned yet?",
+      "expected": "skill/game-analyze",
+      "actual": "skill/game-analyze",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/game-analyze\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-generator-disambig-1",
+      "prompt": "Read the analysis summary and cleaned CSV in docs/metadata/, pull base records with the metadata script, reconcile any unmatched remakes or expansions using the summary context, and save the complete verified metadata file in docs/metadata/.",
+      "expected": "agent/metadata-generator",
+      "actual": "agent/metadata-generator",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/metadata-generator\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-extraction-disambig-1",
+      "prompt": "Run apps/script/igdb_fetch.py against my cleaned CSV and map the returned fields into our JSON array schema using the release year and disambiguation notes from the summary.",
+      "expected": "skill/metadata-extraction",
+      "actual": "skill/metadata-extraction",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/metadata-extraction\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyzer-disambig-2",
+      "prompt": "We're gearing up for metadata generation later, but first I need the raw title list in docs/2025-candidates.csv cleaned, deduplicated, and filtered down to eligible releases.",
+      "expected": "agent/game-analyzer",
+      "actual": "agent/game-analyzer",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/game-analyzer\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-generator-disambig-2",
+      "prompt": "I already reviewed the game list and saved the cleaned CSV and analysis summary in docs/metadata/. Go ahead and produce the structured metadata file for those games.",
+      "expected": "agent/metadata-generator",
+      "actual": "agent/metadata-generator",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: agent/metadata-generator\n",
+      "stderr": ""
+    },
+    {
+      "id": "game-analyze-disambig-2",
+      "prompt": "Review Persona 3 Reload: Episode Aigis for expansion eligibility, note how hardcore fans felt about its pricing and pacing, and give me a brief summary.",
+      "expected": "skill/game-analyze",
+      "actual": "skill/game-analyze",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/game-analyze\n",
+      "stderr": ""
+    },
+    {
+      "id": "metadata-extraction-disambig-2",
+      "prompt": "Using the analysis summary for Hades II confirming its 2025 1.0 launch, extract its structured metadata fields—genre, platforms, release_date, developer, publisher, cover_art, and youtube_video_trailer—as JSON.",
+      "expected": "skill/metadata-extraction",
+      "actual": "skill/metadata-extraction",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/metadata-extraction\n",
+      "stderr": ""
+    },
+    {
+      "id": "none-small-talk-1",
+      "prompt": "Hey, good morning! How's your day going so far?",
+      "expected": "none",
+      "actual": "none",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: none\n",
+      "stderr": ""
+    },
+    {
+      "id": "none-general-1",
+      "prompt": "What is the difference between HTTP 401 and HTTP 403 status codes?",
+      "expected": "none",
+      "actual": "none",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: none\n",
+      "stderr": ""
+    },
+    {
+      "id": "none-gaming-out-of-scope-1",
+      "prompt": "What's the best mage build for beating Malenia in Elden Ring?",
+      "expected": "none",
+      "actual": "none",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: none\n",
+      "stderr": ""
+    },
+    {
+      "id": "none-coding-1",
+      "prompt": "Can you help me write a SQL query to find duplicate email addresses in a users table?",
+      "expected": "none",
+      "actual": "none",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: none\n",
+      "stderr": ""
+    },
+    {
+      "id": "none-history-1",
+      "prompt": "Give me a quick overview of how the Sega Dreamcast's VMU memory card worked.",
+      "expected": "none",
+      "actual": "none",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: none\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -50,7 +50,10 @@ const data = {
       developer: "Fixture Studio",
       publisher: "Fixture Publisher",
       genre: "Action",
+      platforms: ["PC"],
+      release_date: "2025-05-01",
       cover_art_url: null,
+      youtube_video_trailer: null,
       eligibility_state: "eligible" as const,
       display_order: 1,
       created_at: "2025-01-01T00:00:00.000Z",
@@ -63,7 +66,10 @@ const data = {
       developer: null,
       publisher: null,
       genre: null,
+      platforms: null,
+      release_date: null,
       cover_art_url: null,
+      youtube_video_trailer: null,
       eligibility_state: "ineligible" as const,
       display_order: 2,
       created_at: "2024-01-01T00:00:00.000Z",
@@ -149,19 +155,35 @@ describe("Go Force annual game JSON import", () => {
 
   it("reviews a valid file with defaults, add count, and required labels", async () => {
     const user = await openGamesTab();
+    const validImportRecord = (overrides: Record<string, unknown> = {}) => ({
+      title: "Sample Game",
+      gotyYear: 2026,
+      genre: "Action",
+      platforms: ["PC"],
+      release_date: "2026-09-15",
+      developer: "Sample Studio",
+      publisher: "Sample Publisher",
+      eligibilityState: "eligible",
+      displayOrder: 1,
+      cover_art: "",
+      youtube_video_trailer: "",
+      ...overrides,
+    });
 
     await user.upload(
       screen.getByLabelText("Games JSON file"),
       jsonFile([
-        { title: "New Game", gotyYear: 2026 },
-        {
+        validImportRecord({ title: "New Game" }),
+        validImportRecord({
           title: "Another Game",
-          gotyYear: 2026,
           developer: "New Studio",
           publisher: "New Publisher",
           genre: "RPG",
-          coverArtUrl: "https://example.com/cover.jpg",
-        },
+          platforms: ["PlayStation 5"],
+          release_date: "2026-10-20",
+          cover_art: "https://example.com/cover.jpg",
+          youtube_video_trailer: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        }),
       ]),
     );
 
@@ -172,6 +194,9 @@ describe("Go Force annual game JSON import", () => {
     expect(table).toHaveTextContent("Another Game");
     expect(table).toHaveTextContent("New Studio");
     expect(table).toHaveTextContent("RPG");
+    expect(table).toHaveTextContent("PlayStation 5");
+    expect(table).toHaveTextContent("2026-10-20");
+    expect(table).toHaveTextContent("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
     expect(screen.getByRole("button", { name: "Confirm import" })).toBeEnabled();
   });
 
@@ -181,25 +206,61 @@ describe("Go Force annual game JSON import", () => {
     await user.upload(
       screen.getByLabelText("Games JSON file"),
       jsonFile([
-        { title: "", gotyYear: 2026 },
-        { title: "Valid Game", gotyYear: 2026 },
+        {
+          title: "",
+          gotyYear: 2026,
+          genre: "Action",
+          platforms: ["PC"],
+          release_date: "2026-09-15",
+          developer: "Dev",
+          publisher: "Pub",
+          eligibilityState: "eligible",
+          displayOrder: 1,
+          cover_art: "",
+          youtube_video_trailer: "",
+        },
+        {
+          title: "Valid Game",
+          gotyYear: 2026,
+          genre: "Action",
+          platforms: ["PC"],
+          release_date: "2026-09-15",
+          developer: "Dev",
+          publisher: "Pub",
+          eligibilityState: "eligible",
+          displayOrder: 2,
+          cover_art: "",
+          youtube_video_trailer: "",
+        },
       ]),
     );
 
     expect(await screen.findByText("Fix these records before importing:")).toBeInTheDocument();
-    expect(screen.getByText(/Record 1: Add a game title\./)).toBeInTheDocument();
+    expect(screen.getByText(/Record 1:.*title/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Confirm import" })).toBeDisabled();
   });
 
   it("reports existing and in-file duplicates with add and skip counts", async () => {
     const user = await openGamesTab();
+    const base = {
+      gotyYear: 2025,
+      genre: "Action",
+      platforms: ["PC"],
+      release_date: "2025-09-15",
+      developer: "Dev",
+      publisher: "Pub",
+      eligibilityState: "eligible",
+      displayOrder: 1,
+      cover_art: "",
+      youtube_video_trailer: "",
+    };
 
     await user.upload(
       screen.getByLabelText("Games JSON file"),
       jsonFile([
-        { title: " eligible FIXTURE ", gotyYear: 2025 },
-        { title: "Brand New", gotyYear: 2025 },
-        { title: "brand new", gotyYear: 2025 },
+        { ...base, title: " eligible FIXTURE " },
+        { ...base, title: "Brand New" },
+        { ...base, title: "brand new" },
       ]),
     );
 
@@ -229,7 +290,21 @@ describe("Go Force annual game JSON import", () => {
 
     await user.upload(
       screen.getByLabelText("Games JSON file"),
-      jsonFile([{ title: "Unsaved Game", gotyYear: 2026 }]),
+      jsonFile([
+        {
+          title: "Unsaved Game",
+          gotyYear: 2026,
+          genre: "Action",
+          platforms: ["PC"],
+          release_date: "2026-09-15",
+          developer: "Dev",
+          publisher: "Pub",
+          eligibilityState: "eligible",
+          displayOrder: 1,
+          cover_art: "",
+          youtube_video_trailer: "",
+        },
+      ]),
     );
     expect(await screen.findByRole("heading", { name: "Review import" })).toBeInTheDocument();
 
@@ -246,9 +321,21 @@ describe("Go Force annual game JSON import", () => {
       success: "Added 1 game. Skipped 1 duplicate game.",
     });
     const user = await openGamesTab();
+    const base = {
+      gotyYear: 2026,
+      genre: "Action",
+      platforms: ["PC"],
+      release_date: "2026-09-15",
+      developer: "Dev",
+      publisher: "Pub",
+      eligibilityState: "eligible",
+      displayOrder: 1,
+      cover_art: "",
+      youtube_video_trailer: "",
+    };
     const records = [
-      { title: "Submitted Game", gotyYear: 2026 },
-      { title: "submitted game", gotyYear: 2026 },
+      { ...base, title: "Submitted Game" },
+      { ...base, title: "submitted game" },
     ];
 
     await user.upload(screen.getByLabelText("Games JSON file"), jsonFile(records));

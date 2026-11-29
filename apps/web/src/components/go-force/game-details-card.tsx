@@ -3,20 +3,53 @@ type GameDetailsCardProps = {
   developer?: string | null;
   publisher?: string | null;
   genre?: string | null;
+  platforms?: string[] | null;
+  releaseDate?: string | null;
   coverArtUrl?: string | null;
+  youtubeVideoTrailer?: string | null;
 };
+
+function safeYouTubeUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === "youtube.com" ||
+      host.endsWith(".youtube.com") ||
+      host === "youtu.be" ||
+      host.endsWith(".youtu.be")
+    ) {
+      return trimmed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export function GameDetailsCard({
   title,
   developer,
   publisher,
   genre,
+  platforms,
+  releaseDate,
   coverArtUrl,
+  youtubeVideoTrailer,
 }: GameDetailsCardProps) {
+  const platformsText = platforms && platforms.length > 0 ? platforms.join(", ") : null;
+  const trailerUrl = safeYouTubeUrl(youtubeVideoTrailer);
+
   const details = [
     ["Developer", developer],
     ["Publisher", publisher],
     ["Genre", genre],
+    ["Platforms", platformsText],
+    ["Release date", releaseDate],
   ].filter((detail): detail is [string, string] => Boolean(detail[1]));
 
   return (
@@ -57,7 +90,22 @@ export function GameDetailsCard({
             ))}
           </dl>
         ) : (
-          <p className="m-0 mt-2 text-[.9rem] text-muted">Game details have not been added.</p>
+          !trailerUrl && (
+            <p className="m-0 mt-2 text-[.9rem] text-muted">Game details have not been added.</p>
+          )
+        )}
+        {trailerUrl && (
+          <p className="m-0 mt-3 text-[.92rem]">
+            <a
+              className="inline-flex items-center font-semibold text-blue underline underline-offset-4 hover:text-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+              href={trailerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Watch trailer for ${title} on YouTube (opens in a new window)`}
+            >
+              Watch trailer on YouTube
+            </a>
+          </p>
         )}
       </div>
     </article>

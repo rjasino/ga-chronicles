@@ -35,6 +35,23 @@ function setupSupabase(
   return { from, select, insert, insertReturn };
 }
 
+function validRecord(overrides: Record<string, unknown> = {}) {
+  return {
+    title: "Sample Game",
+    gotyYear: 2026,
+    genre: "Action",
+    platforms: ["PC"],
+    release_date: "2026-09-15",
+    developer: "Sample Studio",
+    publisher: "Sample Publisher",
+    eligibilityState: "eligible",
+    displayOrder: 1,
+    cover_art: "",
+    youtube_video_trailer: "",
+    ...overrides,
+  };
+}
+
 function formFor(records: unknown[]) {
   const formData = new FormData();
   formData.set("json", JSON.stringify(records));
@@ -56,24 +73,26 @@ describe("importAnnualGames", () => {
     vi.restoreAllMocks();
   });
 
-  it("inserts an authorized valid batch in one statement and revalidates both routes", async () => {
+  it("inserts an authorized valid batch with all 11 metadata fields in one statement", async () => {
     const supabase = setupSupabase([], { insertedIds: ["new-1", "new-2"] });
 
     await expect(
       importAnnualGames(
         {},
         formFor([
-          { title: "First Game", gotyYear: 2026 },
-          {
+          validRecord({ title: "First Game", displayOrder: 0 }),
+          validRecord({
             title: "Second Game",
-            gotyYear: 2026,
             eligibilityState: "ineligible",
             displayOrder: 7,
             developer: "Studio",
             publisher: "Publisher",
             genre: "Puzzle",
-            coverArtUrl: "https://example.com/cover.jpg",
-          },
+            platforms: ["PlayStation 5", "PC"],
+            release_date: "2026-11-19",
+            cover_art: "https://example.com/cover.jpg",
+            youtube_video_trailer: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+          }),
         ]),
       ),
     ).resolves.toEqual({
@@ -88,11 +107,14 @@ describe("importAnnualGames", () => {
         title: "First Game",
         goty_year: 2026,
         eligibility_state: "eligible",
-        display_order: 1,
-        developer: null,
-        publisher: null,
-        genre: null,
+        display_order: 0,
+        developer: "Sample Studio",
+        publisher: "Sample Publisher",
+        genre: "Action",
+        platforms: ["PC"],
+        release_date: "2026-09-15",
         cover_art_url: null,
+        youtube_video_trailer: null,
       },
       {
         title: "Second Game",
@@ -102,7 +124,10 @@ describe("importAnnualGames", () => {
         developer: "Studio",
         publisher: "Publisher",
         genre: "Puzzle",
+        platforms: ["PlayStation 5", "PC"],
+        release_date: "2026-11-19",
         cover_art_url: "https://example.com/cover.jpg",
+        youtube_video_trailer: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
       },
     ]);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/go-force");
@@ -116,8 +141,8 @@ describe("importAnnualGames", () => {
       importAnnualGames(
         {},
         formFor([
-          { title: " hollow KNIGHT ", gotyYear: 2026 },
-          { title: "Celeste", gotyYear: 2026 },
+          validRecord({ title: " hollow KNIGHT " }),
+          validRecord({ title: "Celeste", displayOrder: 2 }),
         ]),
       ),
     ).resolves.toEqual({
@@ -132,10 +157,13 @@ describe("importAnnualGames", () => {
         goty_year: 2026,
         eligibility_state: "eligible",
         display_order: 2,
-        developer: null,
-        publisher: null,
-        genre: null,
+        developer: "Sample Studio",
+        publisher: "Sample Publisher",
+        genre: "Action",
+        platforms: ["PC"],
+        release_date: "2026-09-15",
         cover_art_url: null,
+        youtube_video_trailer: null,
       },
     ]);
   });
@@ -147,8 +175,8 @@ describe("importAnnualGames", () => {
       importAnnualGames(
         {},
         formFor([
-          { title: "Celeste", gotyYear: 2026 },
-          { title: "celeste", gotyYear: 2026 },
+          validRecord({ title: "Celeste" }),
+          validRecord({ title: "celeste" }),
         ]),
       ),
     ).resolves.toEqual({
@@ -164,7 +192,7 @@ describe("importAnnualGames", () => {
     const supabase = setupSupabase(["Celeste"]);
 
     await expect(
-      importAnnualGames({}, formFor([{ title: "celeste", gotyYear: 2026 }])),
+      importAnnualGames({}, formFor([validRecord({ title: "celeste" })])),
     ).resolves.toEqual({
       addedCount: 0,
       skippedCount: 1,
@@ -182,7 +210,7 @@ describe("importAnnualGames", () => {
     });
 
     await expect(
-      importAnnualGames({}, formFor([{ title: "Celeste", gotyYear: 2026 }])),
+      importAnnualGames({}, formFor([validRecord({ title: "Celeste" })])),
     ).resolves.toEqual({ error: "Only an admin can import the annual game list." });
 
     expect(mocks.createClient).not.toHaveBeenCalled();
@@ -193,21 +221,15 @@ describe("importAnnualGames", () => {
     mocks.getVerifiedSession.mockResolvedValue(null);
 
     await expect(
-      importAnnualGames({}, formFor([{ title: "Celeste", gotyYear: 2026 }])),
+      importAnnualGames({}, formFor([validRecord({ title: "Celeste" })])),
     ).resolves.toEqual({ error: "Only an admin can import the annual game list." });
 
     expect(mocks.createClient).not.toHaveBeenCalled();
   });
 
   it("rejects invalid records before touching the database", async () => {
-    mocks.getVerifiedSession.mockResolvedValue({
-      userId: "admin-id",
-      username: "admin",
-      roles: ["admin"],
-    });
-
     await expect(
-      importAnnualGames({}, formFor([{ title: "", gotyYear: 2026 }])),
+      importAnnualGames({}, formFor([validRecord({ title: "" })])),
     ).resolves.toEqual({ error: "Fix the invalid records in the file before importing." });
 
     expect(mocks.createClient).not.toHaveBeenCalled();
@@ -218,8 +240,8 @@ describe("importAnnualGames", () => {
       importAnnualGames(
         {},
         formFor([
-          { title: "One", gotyYear: 2026 },
-          { title: "Two", gotyYear: 2027 },
+          validRecord({ title: "One", gotyYear: 2026 }),
+          validRecord({ title: "Two", gotyYear: 2027 }),
         ]),
       ),
     ).resolves.toEqual({ error: "All records in the file must use the same GOTY year." });
@@ -229,7 +251,7 @@ describe("importAnnualGames", () => {
 
   it("rejects a file larger than 512 KiB", async () => {
     const formData = new FormData();
-    formData.set("json", JSON.stringify([{ title: "x".repeat(524_289), gotyYear: 2026 }]));
+    formData.set("json", JSON.stringify([validRecord({ title: "x".repeat(524_289) })]));
 
     await expect(importAnnualGames({}, formData)).resolves.toEqual({
       error: "Choose a JSON file that is 512 KiB or smaller.",
@@ -242,7 +264,7 @@ describe("importAnnualGames", () => {
     setupSupabase([], { insertError: { code: "23505", message: "duplicate key" } });
 
     await expect(
-      importAnnualGames({}, formFor([{ title: "Celeste", gotyYear: 2026 }])),
+      importAnnualGames({}, formFor([validRecord({ title: "Celeste" })])),
     ).resolves.toEqual({
       error:
         "Another admin added one of these games while you were reviewing. Nothing was saved. Refresh and review the file again.",
@@ -255,7 +277,7 @@ describe("importAnnualGames", () => {
     setupSupabase([], { insertError: { code: "XX000", message: "write failed" } });
 
     await expect(
-      importAnnualGames({}, formFor([{ title: "Celeste", gotyYear: 2026 }])),
+      importAnnualGames({}, formFor([validRecord({ title: "Celeste" })])),
     ).resolves.toMatchObject({
       error:
         "The games could not be saved. Nothing from the batch was saved. Refresh and review the file again.",
