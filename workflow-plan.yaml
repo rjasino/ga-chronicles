@@ -36,7 +36,6 @@ evals:
     - skill/skill-creator
     - skill/frontend-design
     - skill/awd-command-memory
-    - skill/awd-command-process-game
     - skill/workflow-memory
     - command/memory
 
