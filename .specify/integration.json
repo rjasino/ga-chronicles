@@ -15,6 +15,6 @@
       "invoke_separator": "-"
     }
   },
-  "integration": "agy",
-  "default_integration": "agy"
+  "integration": "codex",
+  "default_integration": "codex"
 }
