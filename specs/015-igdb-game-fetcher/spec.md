@@ -4,11 +4,13 @@
 
 **Created**: 2026-11-27
 
-**Status**: Draft
+**Completed**: 2026-11-28
+
+**Status**: Done
 
 **Input**: User description: "create a console app in python for fetching game details in IGDB. I do have account and access to it just provide a local env so I can supply my keys. This is a local only app and will not deploy to production."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Search and View Game Details (Priority: P1)
 
@@ -64,7 +66,7 @@ After fetching a game's details, the user can optionally save the structured gam
 - What happens when a game in IGDB is missing optional fields (such as no release date, no rating, no cover image, or no trailer)? The application displays the available fields cleanly and marks missing fields as unavailable (e.g., "N/A") rather than failing.
 - What happens when the user enters empty input or cancels/interrupts the console prompt? The application handles the cancellation gracefully without displaying a raw stack trace.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -80,13 +82,13 @@ After fetching a game's details, the user can optionally save the structured gam
 - **FR-010**: The application MUST allow the user to optionally save fetched game details to a local structured file.
 - **FR-011**: The application MUST remain strictly local-only, requiring no remote server, web hosting, or production deployment setup.
 
-### Key Entities *(include if feature involves data)*
+### Key Entities _(include if feature involves data)_
 
 - **Local Credential Configuration**: User-supplied authentication values stored locally (client identifier, client secret, and optional output preferences), never committed to source control.
 - **Game Search Candidate**: Lightweight summary returned from a title search, containing a unique game identifier, title, release year, and primary platforms for user selection.
 - **Game Detail Record**: Complete retrieved metadata for a single game, including identifier, title, summary, release date, genres, platforms, involved companies (developers and publishers), rating, cover artwork reference, and trailer/video reference.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
