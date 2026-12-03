@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(15);
 
 -- Verify new TCG pack tables & RPCs exist
 select has_table('public', 'go_force_packs', 'go_force_packs table exists');
@@ -95,15 +95,22 @@ select lives_ok(
   $$select public.go_force_unlock_pack_selection((select pack1_id from pg_temp.tcg_ctx))$$,
   'active participant can unlock pack selection before close'
 );
-select lives_ok(
-  $$select public.go_force_submit_pack_selection(
-    (select pack1_id from pg_temp.tcg_ctx),
-    array[(select game1_id from pg_temp.tcg_ctx)]
-  )$$,
-  'active participant can re-lock pack selection'
+select is(
+  (select count(*)::integer from public.go_force_pack_votes
+   where pack_id = (select pack1_id from pg_temp.tcg_ctx)
+     and participant_account_id = '10000000-0000-4000-8000-000000000001'),
+  0,
+  'unlock removes the participant votes before a pack can be closed'
+);
+select is(
+  (select count(*)::integer from public.go_force_pack_lock_ins
+   where pack_id = (select pack1_id from pg_temp.tcg_ctx)
+     and participant_account_id = '10000000-0000-4000-8000-000000000001'),
+  0,
+  'unlock removes the participant lock-in'
 );
 
--- Player 2 toggles Away -> pack auto-closes immediately!
+-- Player 2 toggles Away, leaving Player 1 as the only active, unlocked player
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', true);
 select is(
   (public.go_force_set_participant_active(
@@ -111,16 +118,21 @@ select is(
     '10000000-0000-4000-8000-000000000002'::uuid,
     false
   )->>'autoClosed')::boolean,
-  true,
-  'marking the only remaining unlocked participant Away auto-closes the open pack'
+  false,
+  'pack remains open when its only active participant unlocked'
 );
 
--- Now Pack #1 is closed, votes are revealed
+-- The facilitator closes Pack #1 before Player 1 submits again
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
 select is(
+  (public.go_force_close_pack((select pack1_id from pg_temp.tcg_ctx))->>'advancedCount')::integer,
+  0,
+  'facilitator close does not count votes from an unlocked submission'
+);
+select is(
   (select count(*)::integer from public.go_force_pack_votes where pack_id = (select pack1_id from pg_temp.tcg_ctx)),
-  1,
-  'closed pack reveals go votes'
+  0,
+  'closed pack has no stale votes from the unlocked submission'
 );
 
 select * from finish();

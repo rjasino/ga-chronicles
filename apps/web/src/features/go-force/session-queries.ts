@@ -428,6 +428,7 @@ async function loadSessionBundle(sessionId: string): Promise<LoadedSessionBundle
       gameId: call.session_game_id,
       gameTitle: gameTitleById.get(call.session_game_id) ?? "Unknown game",
       outcome: call.outcome,
+      resolvedAt: call.resolved_at,
       roundNumber: call.round_number,
       packId: call.pack_id,
       isFinalBallot: call.is_final_ballot,
