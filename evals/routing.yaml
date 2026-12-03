@@ -93,6 +93,22 @@ cases:
     prompt: "/process-game \"include only indie RPGs from docs/2025-nominations.csv\""
     expected: command/process-game
 
+  # Direct: skill/commit-message-prep
+  - id: commit-message-prep-direct-1
+    prompt: "Can you generate a Conventional Commit message and PR summary for our current staged and unstaged changes?"
+    expected: skill/commit-message-prep
+  - id: commit-message-prep-direct-2
+    prompt: "We just finished /speckit-implement—review our git diff, check which E2E specs CI will run, and draft a commit message before we commit."
+    expected: skill/commit-message-prep
+
+  # Direct: command/commit-work
+  - id: commit-work-direct-1
+    prompt: "/commit-work"
+    expected: command/commit-work
+  - id: commit-work-direct-2
+    prompt: "/commit-work feat go-force"
+    expected: command/commit-work
+
   # Disambiguation: agent/game-analyzer vs skill/game-analyze
   - id: game-analyzer-disambig-1
     prompt: "Take docs/goty-shortlist.csv, fix any duplicate rows or whitespace issues, filter out ports and Early Access games that didn't hit 1.0 in 2025, write brief reception and controversy notes for the survivors, and output both the cleaned CSV and summary to docs/metadata/."

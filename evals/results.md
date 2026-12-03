@@ -7,12 +7,12 @@
 - Eval model: `harness default`
 - Generator model: `gemini-4-hydrogen-high`
 - Excluded routes: `skill/speckit-*, skill/eval-creator, skill/command-creator, skill/skill-creator, skill/awd-command-memory, skill/workflow-memory`
-- Run at: `2026-11-29T09:54:20Z`
-- Cases: `37` total, `37` passed, `0` failed
+- Run at: `2026-12-03T14:00:30Z`
+- Cases: `41` total, `41` passed, `0` failed
 
 ## Status
 
-All 37 routing cases completed successfully.
+All 41 routing cases completed successfully.
 
 ## All Cases
 
@@ -42,6 +42,10 @@ All 37 routing cases completed successfully.
 | memory-direct-2 | PASS | command/memory | command/memory |
 | process-game-direct-1 | PASS | command/process-game | command/process-game |
 | process-game-direct-2 | PASS | command/process-game | command/process-game |
+| commit-message-prep-direct-1 | PASS | skill/commit-message-prep | skill/commit-message-prep |
+| commit-message-prep-direct-2 | PASS | skill/commit-message-prep | skill/commit-message-prep |
+| commit-work-direct-1 | PASS | command/commit-work | command/commit-work |
+| commit-work-direct-2 | PASS | command/commit-work | command/commit-work |
 | game-analyzer-disambig-1 | PASS | agent/game-analyzer | agent/game-analyzer |
 | game-analyze-disambig-1 | PASS | skill/game-analyze | skill/game-analyze |
 | metadata-generator-disambig-1 | PASS | agent/metadata-generator | agent/metadata-generator |
