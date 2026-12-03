@@ -61,6 +61,13 @@ During the prior live Game of the Year run (85 eligible games, ~5 active players
 - **Pack-by-Pack Results Page:**
   - `/go-force/results/[sessionId]` showcases the GOTY Winner(s), Final Ballot tally and remarks, and **Pack-by-Pack Round History** showing which games appeared in each pack and who championed each card—while preserving compatibility for legacy selection-based sessions.
 
+### 2.5 GOTY Call (Proposed Addition)
+
+- Each participating voter gets one GOTY Call token for the whole session. During a pack vote, a voter may secretly Call one card they are voting `Go` on; a Call does not replace or consume a round `Go`.
+- Calls resolve together when the pack closes. Exactly one Call succeeds, spends its token, and gives the chosen game one GOTY Endorsement. Two or more Calls in the same pack clash: all Calls are canceled, no tokens are spent, and no Endorsements are awarded.
+- An Endorsement follows the game through later rounds and is worth one bonus point if that game reaches the Final Ballot. Calls made during the Final Ballot use the same solo-success / multi-Call-clash rule. Existing advancement stays unchanged, and ties on the combined final tally remain co-winners.
+- See the [GOTY Call mechanic proposal](go-force-goty-call-mechanic.md) for examples, reveal behavior, playtest tuning, and remaining design questions. This mechanic is proposed and should be settled before specification and implementation planning.
+
 ---
 
 ## 3. Technical & Migration Areas (Preview for `/speckit-plan`)
