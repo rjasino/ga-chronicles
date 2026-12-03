@@ -4,11 +4,13 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Completed**: 2026-12-03
+
+**Status**: Done
 
 **Input**: User description: "Overhaul the live Go Force Game of the Year process using a TCG booster-pack draw mechanic across three rounds, configurable pack sizes and round Go budgets (defaulting to 10/5/2 cards per pack and 3/2/1 Go votes), open self-join for signed-in users, self-service Active/Away status for come-and-go participants, standalone web viewing with optional audio cues, removal of Wheel of Names and the 80% global completion block, TCG card presentation with a quick-inspect details modal, and pack-by-pack round history on the published results page."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Run a live TCG pack-opening GOTY session (Priority: P1)
 
@@ -93,7 +95,7 @@ Admins configure default pack sizes, round `go` budgets, and timer behavior glob
 - What happens if the game master opens a Round 2 or Round 3 pack in presenter "Flip 1-by-1" mode? Unflipped cards remain face-down on the shared presenter screen until flipped, while individual voters' choices remain hidden until the pack closes.
 - What happens when a game in the eligible snapshot lacks cover art or a trailer link? The TCG card renders a clean placeholder cover and omits the trailer link gracefully.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -114,7 +116,7 @@ Admins configure default pack sizes, round `go` budgets, and timer behavior glob
 - **FR-015**: The live session interface MUST present each drawn game as a TCG-style card showing cover art (or fallback), title, primary genre, release date, and developer, plus an inspect trigger opening full metadata (publisher, platforms, all genres) and trailer link, alongside muteable audio cues on pack transitions and respect for user reduced-motion preferences.
 - **FR-016**: The published Go Force results page MUST display GOTY winner(s), final ballot vote totals and remarks, and pack-by-pack round history (drawn cards, `go` voters, and advancement outcomes) for pack-based sessions, while continuing to display previously completed legacy sessions accurately.
 
-### Key Entities *(include if feature involves data)*
+### Key Entities _(include if feature involves data)_
 
 - **Go Force Configuration**: Global default settings (pack sizes per round, `go` limits per round, timer defaults, page visibility) inherited by newly created sessions unless overridden at creation.
 - **Go Force Session**: A live GOTY event with per-session pack sizes, per-round `go` limits, self-join toggle, completion state, and an immutable snapshot of eligible games.
@@ -125,7 +127,7 @@ Admins configure default pack sizes, round `go` budgets, and timer behavior glob
 - **Pack Vote & Lock-In**: A participant's `go` selections within a pack and whether that participant has locked in their pack submission.
 - **Final Ballot & Result**: Each participant's single finalist selection with optional remark, plus the published GOTY winner(s) and round/pack history.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
