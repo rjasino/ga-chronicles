@@ -150,4 +150,54 @@ describe("Go Force public results page", () => {
     expect(screen.getByText(/Pack #1/)).toBeInTheDocument();
     expect(screen.getByText(/Advanced · 1 go \(Alice\)/)).toBeInTheDocument();
   });
+
+  it("renders separate ordinary/endorsement totals and GOTY Call history", () => {
+    const callResults: PublicResultsView = {
+      ...results,
+      finalists: [
+        {
+          ...finalist,
+          votes: 3,
+          ordinaryVotes: 2,
+          endorsementVotes: 1,
+        },
+      ],
+      gotyCallHistory: [
+        {
+          callId: "call-1",
+          callerAccountId: "u1",
+          callerName: "Maya",
+          gameId: game.id,
+          gameTitle: "Game One",
+          outcome: "succeeded",
+          roundNumber: 1,
+          packId: "pack-1",
+          packNumber: 1,
+          isFinalBallot: false,
+          resolvedAt: "2025-01-01T00:05:00.000Z",
+        },
+        {
+          callId: "call-2",
+          callerAccountId: "u2",
+          callerName: "Lee",
+          gameId: game.id,
+          gameTitle: "Game One",
+          outcome: "clashed",
+          roundNumber: null,
+          packId: null,
+          packNumber: null,
+          isFinalBallot: true,
+          resolvedAt: "2025-01-02T00:00:00.000Z",
+        },
+      ],
+    };
+
+    render(<GoForceResultsPage data={callResults} />);
+    expect(screen.getByText(/3 total points/)).toBeInTheDocument();
+    expect(screen.getByText(/2 ordinary votes \+ 1 GOTY Endorsement/)).toBeInTheDocument();
+    expect(screen.getByText(/GOTY Call history/i)).toBeInTheDocument();
+    expect(screen.getByText(/Maya called/i)).toBeInTheDocument();
+    expect(screen.getByText(/Succeeded · \+1 Endorsement/i)).toBeInTheDocument();
+    expect(screen.getByText(/Clashed · Refunded/i)).toBeInTheDocument();
+  });
 });

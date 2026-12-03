@@ -79,4 +79,33 @@ describe("Go Force input schemas", () => {
     packIdForm.set("packId", selectionId);
     expect(parsePackIdForm(packIdForm).success).toBe(true);
   });
+
+  it("validates optional gotyCallGameId on pack and final-ballot forms", () => {
+    expect(
+      packVoteInputSchema.safeParse({
+        packId: selectionId,
+        selectedGameIds: [gameId1],
+        gotyCallGameId: gameId1,
+      }).success,
+    ).toBe(true);
+
+    // Must also vote Go on the Called card
+    expect(
+      packVoteInputSchema.safeParse({
+        packId: selectionId,
+        selectedGameIds: [gameId1],
+        gotyCallGameId: gameId2,
+      }).success,
+    ).toBe(false);
+
+    const ballotForm = new FormData();
+    ballotForm.set("sessionId", sessionId);
+    ballotForm.set("finalistGameId", gameId1);
+    ballotForm.set("gotyCallGameId", gameId2);
+    const parsedBallot = parseFinalBallotForm(ballotForm);
+    expect(parsedBallot.success).toBe(true);
+    if (parsedBallot.success) {
+      expect(parsedBallot.data.gotyCallGameId).toBe(gameId2);
+    }
+  });
 });

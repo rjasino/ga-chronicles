@@ -54,7 +54,34 @@ describe("Go Force final ballot actions", () => {
 
     expect(result.error).toBeUndefined();
     expect(result.success).toBe("Final ballot submitted.");
+    expect(mocks.rpc).toHaveBeenCalledWith("go_force_submit_final_ballot", {
+      target_session: sessionId,
+      target_game: finalistId,
+      target_remark: "My GOTY!",
+      target_goty_call_game_id: null,
+    });
     expect(mocks.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
+  });
+
+  it("submits a final ballot with an independent GOTY Call target", async () => {
+    mocks.getVerifiedSession.mockResolvedValue({ userId, roles: ["reader"] });
+    mockSessionLookup();
+    mocks.rpc.mockResolvedValue({ data: { sessionId, finalistGameId: finalistId }, error: null });
+
+    const callTargetId = "60000000-0000-4000-8000-000000000002";
+    const formData = new FormData();
+    formData.set("sessionId", sessionId);
+    formData.set("finalistGameId", finalistId);
+    formData.set("gotyCallGameId", callTargetId);
+    const result = await submitGoForceFinalBallot({}, formData);
+
+    expect(result.error).toBeUndefined();
+    expect(mocks.rpc).toHaveBeenCalledWith("go_force_submit_final_ballot", {
+      target_session: sessionId,
+      target_game: finalistId,
+      target_remark: "",
+      target_goty_call_game_id: callTargetId,
+    });
   });
 
   it("closes the final ballot without an 80% completion gate", async () => {

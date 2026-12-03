@@ -39,6 +39,7 @@ export async function submitGoForceFinalBallot(
     target_session: sessionId,
     target_game: parsed.data.finalistGameId,
     target_remark: parsed.data.remark,
+    target_goty_call_game_id: parsed.data.gotyCallGameId ?? null,
   });
   if (error) {
     return withKnownGoForceFailure(

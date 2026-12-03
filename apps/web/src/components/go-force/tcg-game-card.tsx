@@ -9,8 +9,12 @@ type TcgGameCardProps = {
   selectable?: boolean;
   selected?: boolean;
   disabled?: boolean;
+  endorsementCount?: number;
+  canCall?: boolean;
+  called?: boolean;
   staggerIndex?: number;
   onToggleGo?: (gameId: string) => void;
+  onToggleCall?: (gameId: string) => void;
   onInspect: (game: SessionGameSnapshot) => void;
   onManualReveal?: () => void;
 };
@@ -28,8 +32,12 @@ export function TcgGameCard({
   selectable = false,
   selected = false,
   disabled = false,
+  endorsementCount = 0,
+  canCall = false,
+  called = false,
   staggerIndex = 0,
   onToggleGo,
+  onToggleCall,
   onInspect,
   onManualReveal,
 }: TcgGameCardProps) {
@@ -107,7 +115,13 @@ export function TcgGameCard({
 
           {selected && !packClosed && (
             <span className="absolute right-1.5 top-1.5 bg-blue px-2 py-0.5 text-[.72rem] font-bold uppercase tracking-wider text-white">
-              Go
+              {called ? "Go · GOTY Call" : "Go"}
+            </span>
+          )}
+
+          {endorsementCount > 0 && (
+            <span className="absolute left-1.5 top-1.5 border border-gold bg-notice-bg px-2 py-0.5 text-[.72rem] font-bold uppercase tracking-wider text-ink">
+              ★ {endorsementCount} Endorsement{endorsementCount === 1 ? "" : "s"}
             </span>
           )}
 
@@ -153,20 +167,37 @@ export function TcgGameCard({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
         {selectable && onToggleGo ? (
-          <button
-            type="button"
-            disabled={disabled}
-            aria-pressed={selected}
-            onClick={() => onToggleGo(card.session_game_id)}
-            className={[
-              "px-2.5 py-1 text-[.8rem] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-50",
-              selected
-                ? "border border-blue bg-blue text-white"
-                : "border border-line bg-paper text-ink hover:border-blue",
-            ].join(" ")}
-          >
-            {selected ? "Go selected" : "Select Go"}
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={disabled}
+              aria-pressed={selected}
+              onClick={() => onToggleGo(card.session_game_id)}
+              className={[
+                "px-2.5 py-1 text-[.8rem] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-50",
+                selected
+                  ? "border border-blue bg-blue text-white"
+                  : "border border-line bg-paper text-ink hover:border-blue",
+              ].join(" ")}
+            >
+              {selected ? "Go selected" : "Select Go"}
+            </button>
+            {selected && canCall && onToggleCall && (
+              <button
+                type="button"
+                aria-pressed={called}
+                onClick={() => onToggleCall(card.session_game_id)}
+                className={[
+                  "px-2 py-1 text-[.76rem] font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
+                  called
+                    ? "border border-gold bg-yellow text-ink"
+                    : "border border-line bg-paper text-ink hover:border-gold",
+                ].join(" ")}
+              >
+                {called ? "★ Call Attached" : "★ GOTY Call"}
+              </button>
+            )}
+          </div>
         ) : (
           <span className="text-[.75rem] text-muted">#{card.card_order}</span>
         )}

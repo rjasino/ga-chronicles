@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getVerifiedSession } from "@/lib/supabase/session";
 import { reportFailure } from "@/lib/error-logging";
-import { finalistVoteTotals } from "@/features/go-force/rules";
 import { buildPlayerGoVoteQuotas } from "@/features/go-force/player-go-vote-quotas";
 import { buildRoundAdvancementSummaries } from "@/features/go-force/round-advancement-summary";
 import type {
@@ -11,12 +10,15 @@ import type {
   FinalistWithTitle,
   GameSelection,
   GameVote,
+  GoForceGotyCall,
+  GoForceGotyEndorsement,
   GoForcePack,
   GoForcePackCard,
   GoForcePackVote,
   GoForceRound,
   GoForceSession,
   GOTYResult,
+  GotyCallReveal,
   PackCardWithDetails,
   PackWithCards,
   PlayerSessionView,
@@ -167,6 +169,7 @@ function finalistsFrom(
   rounds: GoForceRound[],
   finalBallotVotes: FinalBallotVote[],
   sessionMode: "selections" | "packs",
+  endorsementCountsByGameId: Readonly<Record<string, number>> = {},
 ): FinalistWithTitle[] {
   const roundThree = rounds.find((round) => round.round_number === 3);
   if (!roundThree) return [];
@@ -205,12 +208,22 @@ function finalistsFrom(
             youtubeVideoTrailer: selection.game?.youtube_video_trailer_snapshot ?? null,
           }));
 
-  const tally = finalBallotVotes.reduce<Record<string, number>>((counts, vote) => {
+  const ordinaryTally = finalBallotVotes.reduce<Record<string, number>>((counts, vote) => {
     if (!vote.submitted_at || !vote.finalist_game_id) return counts;
     counts[vote.finalist_game_id] = (counts[vote.finalist_game_id] ?? 0) + 1;
     return counts;
   }, {});
-  return finalistVoteTotals(finalists, tally);
+
+  return finalists.map((finalist) => {
+    const ordinaryVotes = ordinaryTally[finalist.gameId] ?? 0;
+    const endorsementVotes = endorsementCountsByGameId[finalist.gameId] ?? 0;
+    return {
+      ...finalist,
+      ordinaryVotes,
+      endorsementVotes,
+      votes: ordinaryVotes + endorsementVotes,
+    };
+  });
 }
 
 export function finalistsForView(view: SessionView): FinalistWithTitle[] {
@@ -220,12 +233,14 @@ export function finalistsForView(view: SessionView): FinalistWithTitle[] {
     view.rounds,
     view.finalBallotVotes,
     view.session.session_mode,
+    view.endorsementCountsByGameId ?? {},
   );
 }
 
 type LoadedSessionBundle = {
   view: SessionView;
   packVotes: GoForcePackVote[];
+  gotyCalls: GoForceGotyCall[];
 };
 
 async function loadSessionBundle(sessionId: string): Promise<LoadedSessionBundle | null> {
@@ -249,6 +264,8 @@ async function loadSessionBundle(sessionId: string): Promise<LoadedSessionBundle
     { data: rounds },
     { data: finalBallotVotes },
     { data: result },
+    { data: gotyCallsData },
+    { data: gotyEndorsementsData },
   ] = await Promise.all([
     supabase
       .from("go_force_session_participants")
@@ -271,7 +288,20 @@ async function loadSessionBundle(sessionId: string): Promise<LoadedSessionBundle
     shouldLoadResult
       ? supabase.from("go_force_results").select("*").eq("session_id", sessionId).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
+    supabase
+      .from("go_force_goty_calls")
+      .select("*")
+      .eq("session_id", sessionId)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("go_force_goty_endorsements")
+      .select("*")
+      .eq("session_id", sessionId)
+      .order("created_at", { ascending: true }),
   ]);
+
+  const gotyCallRows = (gotyCallsData ?? []) as GoForceGotyCall[];
+  const endorsementRows = (gotyEndorsementsData ?? []) as GoForceGotyEndorsement[];
 
   const roundRows = (rounds ?? []) as GoForceRound[];
   const roundIds = roundRows.map((round) => round.id);
@@ -376,6 +406,42 @@ async function loadSessionBundle(sessionId: string): Promise<LoadedSessionBundle
 
   const activeParticipantCount = participantRows.filter((p) => p.active).length;
 
+  const participantNameById = new Map(
+    participantRows.map((p) => [p.account_id, p.display_name_snapshot]),
+  );
+  const gameTitleById = new Map(gameRows.map((g) => [g.id, g.title_snapshot]));
+
+  const endorsementCountsByGameId = endorsementRows.reduce<Record<string, number>>((acc, row) => {
+    acc[row.session_game_id] = (acc[row.session_game_id] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const packCallRevealsByPackId: Record<string, GotyCallReveal[]> = {};
+  const finalBallotCallReveals: GotyCallReveal[] = [];
+
+  for (const call of gotyCallRows) {
+    if (call.outcome === "pending") continue;
+    const reveal: GotyCallReveal = {
+      callId: call.id,
+      callerAccountId: call.caller_account_id,
+      callerName: participantNameById.get(call.caller_account_id) ?? "Player",
+      gameId: call.session_game_id,
+      gameTitle: gameTitleById.get(call.session_game_id) ?? "Unknown game",
+      outcome: call.outcome,
+      roundNumber: call.round_number,
+      packId: call.pack_id,
+      isFinalBallot: call.is_final_ballot,
+    };
+    if (call.is_final_ballot) {
+      finalBallotCallReveals.push(reveal);
+    } else if (call.pack_id) {
+      packCallRevealsByPackId[call.pack_id] = [
+        ...(packCallRevealsByPackId[call.pack_id] ?? []),
+        reveal,
+      ];
+    }
+  }
+
   return {
     view: {
       session: session as GoForceSession,
@@ -395,8 +461,12 @@ async function loadSessionBundle(sessionId: string): Promise<LoadedSessionBundle
       ),
       finalBallotVotes: (finalBallotVotes ?? []) as FinalBallotVote[],
       result: (result as GOTYResult | null) ?? null,
+      endorsementCountsByGameId,
+      packCallRevealsByPackId,
+      finalBallotCallReveals,
     },
     packVotes: packVoteRows,
+    gotyCalls: gotyCallRows,
   };
 }
 
@@ -539,6 +609,7 @@ export async function getFacilitatorSessionView(
       view.rounds,
       view.finalBallotVotes,
       view.session.session_mode,
+      view.endorsementCountsByGameId ?? {},
     ),
     ballotSubmittedCount: finalBallotProgress?.submitted ?? 0,
     roundThreeGoCounts,
@@ -552,7 +623,7 @@ export async function getPlayerSessionView(
 ): Promise<PlayerSessionView | null> {
   const bundle = await loadSessionBundle(sessionId);
   if (!bundle) return null;
-  const { view, packVotes } = bundle;
+  const { view, packVotes, gotyCalls } = bundle;
 
   const rosterEntry = view.participants.find((row) => row.account_id === userId) ?? null;
   const participant = rosterEntry?.active ? rosterEntry : null;
@@ -632,6 +703,23 @@ export async function getPlayerSessionView(
           ).length
     : 0;
 
+  const viewerPendingCallGameId =
+    currentPack && userId
+      ? (gotyCalls.find(
+          (c) =>
+            c.pack_id === currentPack.id &&
+            c.caller_account_id === userId &&
+            c.outcome === "pending",
+        )?.session_game_id ?? null)
+      : view.session.status === "final_ballot" && userId
+        ? (gotyCalls.find(
+            (c) =>
+              c.is_final_ballot &&
+              c.caller_account_id === userId &&
+              c.outcome === "pending",
+          )?.session_game_id ?? null)
+        : null;
+
   return {
     ...view,
     participant,
@@ -644,6 +732,7 @@ export async function getPlayerSessionView(
     ownVote,
     ownPackSelectedGameIds,
     ownPackLockedIn,
+    viewerPendingCallGameId,
     ownFinalBallotVote:
       view.finalBallotVotes.find((vote) => vote.participant_account_id === userId) ?? null,
     goVotesUsedInRound,
@@ -663,6 +752,7 @@ export async function getPlayerSessionView(
       view.rounds,
       view.finalBallotVotes,
       view.session.session_mode,
+      view.endorsementCountsByGameId ?? {},
     ),
   };
 }

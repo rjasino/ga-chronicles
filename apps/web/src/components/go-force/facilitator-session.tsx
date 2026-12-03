@@ -366,6 +366,7 @@ export function FacilitatorSession({
               <TcgPackStage
                 pack={currentPack}
                 remainingInDeck={remainingGames.length}
+                endorsementCountsByGameId={data.endorsementCountsByGameId}
                 showFlipOneByOneToggle
               />
               <ClosePackForm sessionId={session.id} packId={currentPack.id} />
@@ -382,6 +383,8 @@ export function FacilitatorSession({
                 <TcgPackStage
                   pack={closingPack}
                   remainingInDeck={remainingGames.length}
+                  endorsementCountsByGameId={data.endorsementCountsByGameId}
+                  callReveals={data.packCallRevealsByPackId?.[closingPack.id] ?? []}
                 />
               )}
             </div>
@@ -408,7 +411,7 @@ export function FacilitatorSession({
           )}
           <ul className="m-3 grid list-none gap-3 p-0">
             {finalists.map((finalist) => (
-              <li key={finalist.gameId}>
+              <li key={finalist.gameId} className="grid gap-1">
                 <GameDetailsCard
                   title={finalist.title}
                   developer={finalist.developer}
@@ -419,6 +422,13 @@ export function FacilitatorSession({
                   coverArtUrl={finalist.coverArtUrl}
                   youtubeVideoTrailer={finalist.youtubeVideoTrailer}
                 />
+                {(finalist.endorsementVotes ?? 0) > 0 && (
+                  <p className="m-0 text-[.85rem] font-semibold text-ink">
+                    ★ {finalist.endorsementVotes} GOTY Endorsement
+                    {finalist.endorsementVotes === 1 ? "" : "s"} (+{finalist.endorsementVotes}{" "}
+                    bonus)
+                  </p>
+                )}
               </li>
             ))}
           </ul>

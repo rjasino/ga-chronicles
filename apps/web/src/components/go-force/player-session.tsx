@@ -125,6 +125,9 @@ function PackVotingSection({
   usedInEarlierPacks,
   initialSelectedGameIds,
   lockedIn,
+  endorsementCountsByGameId,
+  canUseGotyCall,
+  initialCalledGameId,
 }: {
   sessionId: string;
   pack: PackWithCards;
@@ -133,8 +136,12 @@ function PackVotingSection({
   usedInEarlierPacks: number;
   initialSelectedGameIds: string[];
   lockedIn: boolean;
+  endorsementCountsByGameId: Readonly<Record<string, number>>;
+  canUseGotyCall: boolean;
+  initialCalledGameId: string | null;
 }) {
   const [selectedIds, setSelectedIds] = useState<string[]>(initialSelectedGameIds);
+  const [calledGameId, setCalledGameId] = useState<string | null>(initialCalledGameId);
   const [submitState, submitAction, submitPending] = useActionState(
     submitGoForcePackVotes,
     {} satisfies GameActionState,
@@ -153,6 +160,7 @@ function PackVotingSection({
     if (lockedIn) return;
     setSelectedIds((prev) => {
       if (prev.includes(gameId)) {
+        if (calledGameId === gameId) setCalledGameId(null);
         return prev.filter((id) => id !== gameId);
       }
       if (prev.length >= maxAllowedInPack) {
@@ -160,6 +168,11 @@ function PackVotingSection({
       }
       return [...prev, gameId];
     });
+  }
+
+  function handleToggleCall(gameId: string) {
+    if (lockedIn || !canUseGotyCall) return;
+    setCalledGameId((prev) => (prev === gameId ? null : gameId));
   }
 
   return (
@@ -181,6 +194,10 @@ function PackVotingSection({
           </strong>{" "}
           remaining
         </span>
+        <span className="font-semibold">
+          ★ GOTY Call:{" "}
+          {canUseGotyCall ? (calledGameId ? "Attached to 1 card" : "1 Available") : "Used"}
+        </span>
         <span className="text-muted">
           {selectedIds.length} selected in this pack · unpicked cards count as pass
         </span>
@@ -193,7 +210,11 @@ function PackVotingSection({
         selectedGameIds={selectedIds}
         maxSelectableReached={selectedIds.length >= maxAllowedInPack}
         lockedIn={lockedIn}
+        endorsementCountsByGameId={endorsementCountsByGameId}
+        canCall={canUseGotyCall}
+        calledGameId={calledGameId}
         onToggleGo={handleToggleGo}
+        onToggleCall={handleToggleCall}
       />
 
       {lockedIn ? (
@@ -201,7 +222,9 @@ function PackVotingSection({
           <input type="hidden" name="sessionId" value={sessionId} />
           <input type="hidden" name="packId" value={pack.id} />
           <p className="m-0 font-semibold text-blue">
-            Your choices are locked in ({selectedIds.length} Go). Waiting for other active voters or pack close.
+            Your choices are locked in ({selectedIds.length} Go
+            {calledGameId ? ", ★ GOTY Call attached" : ""}). Waiting for other active voters or pack
+            close.
           </p>
           {unlockState.error && <Message tone="error">{unlockState.error}</Message>}
           {unlockState.success && <Message tone="success">{unlockState.success}</Message>}
@@ -215,6 +238,7 @@ function PackVotingSection({
         <form action={submitAction} onSubmit={onSubmitLockIn} className="form-stack border border-line bg-paper p-4">
           <input type="hidden" name="sessionId" value={sessionId} />
           <input type="hidden" name="packId" value={pack.id} />
+          <input type="hidden" name="gotyCallGameId" value={calledGameId ?? ""} />
           {selectedIds.map((gameId) => (
             <input key={gameId} type="hidden" name="selectedGameIds" value={gameId} />
           ))}
@@ -234,9 +258,13 @@ function PackVotingSection({
 function BallotForm({
   sessionId,
   finalists,
+  canUseGotyCall,
+  initialCalledGameId,
 }: {
   sessionId: string;
   finalists: { gameId: string; title: string }[];
+  canUseGotyCall: boolean;
+  initialCalledGameId: string | null;
 }) {
   const [state, action, pending] = useActionState(
     submitGoForceFinalBallot,
@@ -256,6 +284,21 @@ function BallotForm({
           </option>
         ))}
       </Select>
+      {canUseGotyCall && (
+        <Select
+          label="GOTY Call (optional +1 bonus point)"
+          name="gotyCallGameId"
+          defaultValue={initialCalledGameId ?? ""}
+          hint="If you are the only Final Ballot caller, this finalist gets +1 bonus point. If 2+ players Call, all Calls clash and cancel."
+        >
+          <option value="">No GOTY Call</option>
+          {finalists.map((finalist) => (
+            <option key={finalist.gameId} value={finalist.gameId}>
+              ★ Call {finalist.title}
+            </option>
+          ))}
+        </Select>
+      )}
       <TextArea
         label="Optional remark"
         name="remark"
@@ -400,6 +443,9 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
                 usedInEarlierPacks={usedInEarlierPacks}
                 initialSelectedGameIds={ownPackSelectedGameIds}
                 lockedIn={ownPackLockedIn}
+                endorsementCountsByGameId={data.endorsementCountsByGameId ?? {}}
+                canUseGotyCall={!participant.goty_call_used}
+                initialCalledGameId={data.viewerPendingCallGameId ?? null}
               />
             ) : (
               <div className="mt-4 grid gap-4">
@@ -411,7 +457,11 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
                     packId={currentPack.id}
                   />
                 )}
-                <TcgPackStage pack={currentPack} remainingInDeck={remainingInDeck} />
+                <TcgPackStage
+                  pack={currentPack}
+                  remainingInDeck={remainingInDeck}
+                  endorsementCountsByGameId={data.endorsementCountsByGameId ?? {}}
+                />
               </div>
             )
           ) : (
@@ -420,7 +470,12 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
                 Waiting for the game master to open the next pack.
               </p>
               {closingPack && (
-                <TcgPackStage pack={closingPack} remainingInDeck={remainingInDeck} />
+                <TcgPackStage
+                  pack={closingPack}
+                  remainingInDeck={remainingInDeck}
+                  endorsementCountsByGameId={data.endorsementCountsByGameId ?? {}}
+                  callReveals={data.packCallRevealsByPackId?.[closingPack.id] ?? []}
+                />
               )}
             </div>
           )}
@@ -446,7 +501,7 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
           )}
           <ul className="m-4 grid list-none gap-3 p-0">
             {finalists.map((finalist) => (
-              <li key={finalist.gameId}>
+              <li key={finalist.gameId} className="grid gap-1">
                 <GameDetailsCard
                   title={finalist.title}
                   developer={finalist.developer}
@@ -457,6 +512,13 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
                   coverArtUrl={finalist.coverArtUrl}
                   youtubeVideoTrailer={finalist.youtubeVideoTrailer}
                 />
+                {(finalist.endorsementVotes ?? 0) > 0 && (
+                  <p className="m-0 text-[.85rem] font-semibold text-ink">
+                    ★ {finalist.endorsementVotes} GOTY Endorsement
+                    {finalist.endorsementVotes === 1 ? "" : "s"} (+{finalist.endorsementVotes}{" "}
+                    bonus)
+                  </p>
+                )}
               </li>
             ))}
           </ul>
@@ -474,7 +536,12 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
                 )}
               </div>
             ) : (
-              <BallotForm sessionId={session.id} finalists={finalists} />
+              <BallotForm
+                sessionId={session.id}
+                finalists={finalists}
+                canUseGotyCall={!participant.goty_call_used}
+                initialCalledGameId={data.viewerPendingCallGameId ?? null}
+              />
             )
           ) : (
             <p className="m-0 text-muted">

@@ -76,6 +76,7 @@ export type SessionParticipant = {
   display_name_snapshot: string;
   roster_order: number;
   active: boolean;
+  goty_call_used?: boolean;
   created_at: string;
 };
 
@@ -197,10 +198,56 @@ export type GOTYResult = {
   session_id: string;
   winner_game_ids: string[];
   final_vote_totals: Record<string, number>;
+  ordinary_vote_totals?: Record<string, number>;
+  endorsement_totals?: Record<string, number>;
   results_visible: boolean;
   published_at: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type GotyCallOutcome = "pending" | "succeeded" | "clashed";
+
+export type GoForceGotyCall = {
+  id: string;
+  session_id: string;
+  round_number: GoForceRoundNumber | null;
+  pack_id: string | null;
+  is_final_ballot: boolean;
+  caller_account_id: string;
+  session_game_id: string;
+  outcome: GotyCallOutcome;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+};
+
+export type GoForceGotyEndorsement = {
+  id: string;
+  session_id: string;
+  session_game_id: string;
+  source_call_id: string;
+  caller_account_id: string;
+  source_round_number: GoForceRoundNumber | null;
+  source_pack_id: string | null;
+  created_at: string;
+};
+
+export type GotyCallReveal = {
+  callId: string;
+  callerAccountId: string;
+  callerName: string;
+  gameId: string;
+  gameTitle: string;
+  outcome: "succeeded" | "clashed";
+  roundNumber: GoForceRoundNumber | null;
+  packId: string | null;
+  isFinalBallot: boolean;
+};
+
+export type GotyCallHistoryEntry = GotyCallReveal & {
+  packNumber: number | null;
+  resolvedAt: string | null;
 };
 
 export type SelectionWithVotes = GameSelection & {
@@ -245,6 +292,8 @@ export type FinalistWithTitle = {
   gameId: string;
   title: string;
   votes: number;
+  ordinaryVotes?: number;
+  endorsementVotes?: number;
   developer: string | null;
   publisher: string | null;
   genre: string | null;
@@ -263,6 +312,9 @@ export type SessionView = {
   packs: PackWithCards[];
   finalBallotVotes: FinalBallotVote[];
   result: GOTYResult | null;
+  endorsementCountsByGameId?: Record<string, number>;
+  packCallRevealsByPackId?: Record<string, GotyCallReveal[]>;
+  finalBallotCallReveals?: GotyCallReveal[];
 };
 
 export type FacilitatorSessionView = SessionView & {
@@ -293,6 +345,7 @@ export type PlayerSessionView = SessionView & {
   ownVote: GameVote | null;
   ownPackSelectedGameIds: string[];
   ownPackLockedIn: boolean;
+  viewerPendingCallGameId?: string | null;
   ownFinalBallotVote: FinalBallotVote | null;
   goVotesUsedInRound: number;
   goVoteQuotas: GoVoteQuotaUsage[];
@@ -306,4 +359,8 @@ export type PublicResultsView = SessionView & {
   winners: FinalistWithTitle[];
   roundThreeSelections: SelectionWithVotes[];
   roundsWithPacks: { round: GoForceRound; packs: PackWithCards[] }[];
+  ordinaryVoteTotals?: Record<string, number>;
+  endorsementTotals?: Record<string, number>;
+  finalVoteTotals?: Record<string, number>;
+  gotyCallHistory?: GotyCallHistoryEntry[];
 };

@@ -75,9 +75,17 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
                   coverArtUrl={finalist.coverArtUrl}
                   youtubeVideoTrailer={finalist.youtubeVideoTrailer}
                 />
-                <strong>
-                  {finalist.votes} vote{finalist.votes === 1 ? "" : "s"}
-                </strong>
+                <div className="flex flex-wrap items-center gap-3 text-[.92rem]">
+                  <strong>
+                    {finalist.votes} total point{finalist.votes === 1 ? "" : "s"}
+                  </strong>
+                  <span className="text-muted">
+                    ({finalist.ordinaryVotes ?? finalist.votes} ordinary vote
+                    {(finalist.ordinaryVotes ?? finalist.votes) === 1 ? "" : "s"} +{" "}
+                    {finalist.endorsementVotes ?? 0} GOTY Endorsement
+                    {(finalist.endorsementVotes ?? 0) === 1 ? "" : "s"})
+                  </span>
+                </div>
               </li>
             );
           })}
@@ -204,6 +212,41 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
           </section>
         );
       })}
+
+      {(data.gotyCallHistory ?? []).length > 0 && (
+        <section
+          className="go-force-card border border-line p-5"
+          aria-labelledby="go-force-goty-call-history"
+        >
+          <h2 id="go-force-goty-call-history" className="m-0 font-display text-[1.6rem] text-blue">
+            GOTY Call history
+          </h2>
+          <p className="m-0 mt-1 text-muted">
+            Every secret GOTY Call revealed during packs and the Final Ballot.
+          </p>
+          <ul className="m-4 grid list-none gap-2 p-0">
+            {(data.gotyCallHistory ?? []).map((entry) => (
+              <li
+                key={entry.callId}
+                className={[
+                  "border-l-4 px-4 py-2.5 text-[.92rem]",
+                  entry.outcome === "succeeded"
+                    ? "border-gold bg-notice-bg text-ink"
+                    : "border-red bg-danger-bg text-danger-ink",
+                ].join(" ")}
+              >
+                <strong>
+                  {entry.isFinalBallot
+                    ? "Final Ballot"
+                    : `Round ${entry.roundNumber ?? "?"}${entry.packNumber ? ` · Pack #${entry.packNumber}` : ""}`}
+                </strong>{" "}
+                — {entry.callerName} called <strong>{entry.gameTitle}</strong> (
+                {entry.outcome === "succeeded" ? "Succeeded · +1 Endorsement" : "Clashed · Refunded"})
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="go-force-card border border-line p-5" aria-labelledby="go-force-remarks">
         <h2 id="go-force-remarks" className="m-0 font-display text-[1.6rem] text-blue">

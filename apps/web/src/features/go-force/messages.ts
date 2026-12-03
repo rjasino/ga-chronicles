@@ -40,6 +40,9 @@ const messages: Record<string, string> = {
   SELF_JOIN_DISABLED: "Open self-join is currently closed for this session.",
   SESSION_NOT_JOINABLE: "This session is no longer accepting new participants.",
   PARTICIPANT_NOT_FOUND: "That participant is not on this session's roster.",
+  GOTY_CALL_ALREADY_USED: "You have already used your GOTY Call for this session.",
+  GOTY_CALL_REQUIRES_GO_VOTE: "You can only attach a GOTY Call to a card you are voting Go on.",
+  GOTY_CALL_INVALID_TARGET: "Choose a valid game from this pack or finalist list for your GOTY Call.",
 };
 
 export function goForceErrorMessage(

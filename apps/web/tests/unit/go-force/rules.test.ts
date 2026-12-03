@@ -3,14 +3,17 @@ import {
   ballotCloseStatus,
   canSelectPackGoVotes,
   canSpendGo,
+  combinedFinalTally,
   completionPercentage,
   expectedVoteOpportunities,
+  finalBallotWinners,
   finalistsFromRoundThree,
   gameAdvances,
   goLimitForRound,
   packCountForPool,
   packSizeForRound,
   remainingGoVotes,
+  resolveGotyCalls,
   roundCompletionStatus,
   roundIsComplete,
   roundPoolSize,
@@ -150,5 +153,36 @@ describe("Go Force final ballot winners", () => {
     expect(winnersFromTally({ a: 2, b: 2, c: 1 }).sort()).toEqual(["a", "b"]);
     expect(winnersFromTally({ a: 1, b: 0 })).toEqual(["a"]);
     expect(winnersFromTally({})).toEqual([]);
+  });
+});
+
+describe("Go Force GOTY Call resolution and combined tallies", () => {
+  it("resolves 0 calls as none, 1 call as succeeded, and 2+ calls as clashed", () => {
+    expect(resolveGotyCalls([])).toEqual({ outcome: "none", succeededCall: null, clashedCalls: [] });
+
+    const solo = [{ callerAccountId: "p1", sessionGameId: "g1" }];
+    expect(resolveGotyCalls(solo)).toEqual({
+      outcome: "succeeded",
+      succeededCall: solo[0],
+      clashedCalls: [],
+    });
+
+    const clash = [
+      { callerAccountId: "p1", sessionGameId: "g1" },
+      { callerAccountId: "p2", sessionGameId: "g2" },
+    ];
+    expect(resolveGotyCalls(clash)).toEqual({
+      outcome: "clashed",
+      succeededCall: null,
+      clashedCalls: clash,
+    });
+  });
+
+  it("adds endorsement bonus points to ordinary tallies and preserves co-winner ties", () => {
+    const ordinary = { g1: 4, g2: 3 };
+    const endorsements = { g2: 1 };
+    expect(combinedFinalTally(ordinary, endorsements)).toEqual({ g1: 4, g2: 4 });
+    expect(finalBallotWinners(ordinary, endorsements)).toEqual(["g1", "g2"]);
+    expect(finalBallotWinners({ g1: 2, g2: 1 }, { g2: 2 })).toEqual(["g2"]);
   });
 });

@@ -22,9 +22,9 @@ description: "Task list for Go Force GOTY Call Mechanic implementation"
 
 **Purpose**: Establish shared TypeScript types, domain error messages, and pure helper contracts used across all user stories.
 
-- [ ] T001 [P] Add GOTY Call, Endorsement, reveal, and results breakdown types (`GotyCallOutcome`, `GotyCallReveal`, `GotyCallHistoryEntry`, `goty_call_used` on `SessionParticipant`, `ordinary_vote_totals` / `endorsement_totals` on results) in `apps/web/src/features/go-force/types.ts`
-- [ ] T002 [P] Add GOTY Call domain error message mappings (`GOTY_CALL_ALREADY_USED`, `GOTY_CALL_REQUIRES_GO_VOTE`, `GOTY_CALL_INVALID_TARGET`) in `apps/web/src/features/go-force/messages.ts`
-- [ ] T003 [P] Add pure GOTY Call resolution (`resolveGotyCalls`) and combined tally / co-winner helpers (`combinedFinalTally`, `finalBallotWinners`) in `apps/web/src/features/go-force/rules.ts`
+- [x] T001 [P] Add GOTY Call, Endorsement, reveal, and results breakdown types (`GotyCallOutcome`, `GotyCallReveal`, `GotyCallHistoryEntry`, `goty_call_used` on `SessionParticipant`, `ordinary_vote_totals` / `endorsement_totals` on results) in `apps/web/src/features/go-force/types.ts`
+- [x] T002 [P] Add GOTY Call domain error message mappings (`GOTY_CALL_ALREADY_USED`, `GOTY_CALL_REQUIRES_GO_VOTE`, `GOTY_CALL_INVALID_TARGET`) in `apps/web/src/features/go-force/messages.ts`
+- [x] T003 [P] Add pure GOTY Call resolution (`resolveGotyCalls`) and combined tally / co-winner helpers (`combinedFinalTally`, `finalBallotWinners`) in `apps/web/src/features/go-force/rules.ts`
 
 ---
 
@@ -34,9 +34,9 @@ description: "Task list for Go Force GOTY Call Mechanic implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T004 Create migration `supabase/migrations/0020_go-force-goty-call.sql` adding `go_force_session_participants.goty_call_used` per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md), creating `go_force_goty_calls` (`go_force_goty_calls.id`, `go_force_goty_calls.session_id`, `go_force_goty_calls.round_number`, `go_force_goty_calls.pack_id`, `go_force_goty_calls.is_final_ballot`, `go_force_goty_calls.caller_account_id`, `go_force_goty_calls.session_game_id`, `go_force_goty_calls.outcome`, `go_force_goty_calls.created_at`, `go_force_goty_calls.updated_at`, `go_force_goty_calls.resolved_at`) and `go_force_goty_endorsements` (`go_force_goty_endorsements.id`, `go_force_goty_endorsements.session_id`, `go_force_goty_endorsements.session_game_id`, `go_force_goty_endorsements.source_call_id`, `go_force_goty_endorsements.caller_account_id`, `go_force_goty_endorsements.source_round_number`, `go_force_goty_endorsements.source_pack_id`, `go_force_goty_endorsements.created_at`) per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md), and adding `go_force_results.ordinary_vote_totals` and `go_force_results.endorsement_totals` (alongside `go_force_results.final_vote_totals`) per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md)
-- [ ] T005 Add RLS `SELECT` policies on `go_force_goty_calls` (enforcing secrecy until pack/ballot close except for `caller_account_id = auth.uid()`) and `go_force_goty_endorsements` in `supabase/migrations/0020_go-force-goty-call.sql`
-- [ ] T006 [P] Add unit tests for `resolveGotyCalls`, `combinedFinalTally`, and `finalBallotWinners` in `apps/web/tests/unit/go-force/rules.test.ts`
+- [x] T004 Create migration `supabase/migrations/0020_go-force-goty-call.sql` adding `go_force_session_participants.goty_call_used` per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md), creating `go_force_goty_calls` (`go_force_goty_calls.id`, `go_force_goty_calls.session_id`, `go_force_goty_calls.round_number`, `go_force_goty_calls.pack_id`, `go_force_goty_calls.is_final_ballot`, `go_force_goty_calls.caller_account_id`, `go_force_goty_calls.session_game_id`, `go_force_goty_calls.outcome`, `go_force_goty_calls.created_at`, `go_force_goty_calls.updated_at`, `go_force_goty_calls.resolved_at`) and `go_force_goty_endorsements` (`go_force_goty_endorsements.id`, `go_force_goty_endorsements.session_id`, `go_force_goty_endorsements.session_game_id`, `go_force_goty_endorsements.source_call_id`, `go_force_goty_endorsements.caller_account_id`, `go_force_goty_endorsements.source_round_number`, `go_force_goty_endorsements.source_pack_id`, `go_force_goty_endorsements.created_at`) per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md), and adding `go_force_results.ordinary_vote_totals` and `go_force_results.endorsement_totals` (alongside `go_force_results.final_vote_totals`) per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md)
+- [x] T005 Add RLS `SELECT` policies on `go_force_goty_calls` (enforcing secrecy until pack/ballot close except for `caller_account_id = auth.uid()`) and `go_force_goty_endorsements` in `supabase/migrations/0020_go-force-goty-call.sql`
+- [x] T006 [P] Add unit tests for `resolveGotyCalls`, `combinedFinalTally`, and `finalBallotWinners` in `apps/web/tests/unit/go-force/rules.test.ts`
 
 **Checkpoint**: Foundation ready — database schema, RLS policies, types, and pure rules are in place.
 
@@ -50,13 +50,13 @@ description: "Task list for Go Force GOTY Call Mechanic implementation"
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Extend `go_force_submit_pack_selection`, `go_force_unlock_pack_selection`, and `_go_force_close_pack_internal` in `supabase/migrations/0020_go-force-goty-call.sql` to validate Active/token/Go-vote preconditions, upsert or delete pending `go_force_goty_calls` rows, and atomically resolve pack Calls (`succeeded` vs `clashed`), update `go_force_session_participants.goty_call_used`, and insert `go_force_goty_endorsements` per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md)
-- [ ] T008 [P] [US1] Update `parsePackVotesForm` in `apps/web/src/features/go-force/schemas.ts` to validate optional `gotyCallGameId` and require it to be present in `goGameIds`
-- [ ] T009 [US1] Update `submitGoForcePackVotes` in `apps/web/src/features/go-force/game-actions.ts` to pass `target_goty_call_game_id` to `go_force_submit_pack_selection`
-- [ ] T010 [US1] Update `getFacilitatorSessionView` and `getPlayerSessionView` in `apps/web/src/features/go-force/session-queries.ts` to load `participant.goty_call_used`, `viewerPendingCallGameId` for the signed-in voter, and `endorsementCountsByGameId`
-- [ ] T011 [P] [US1] Add GOTY Call toggle control on `Go`-selected cards (and automatic Call clear when `Go` is toggled off) in `apps/web/src/components/go-force/tcg-game-card.tsx`
-- [ ] T012 [US1] Wire `gotyCallGameId` state, token availability indicator, and pack submission/unlock behavior in `apps/web/src/components/go-force/tcg-pack-stage.tsx` and `apps/web/src/components/go-force/player-session.tsx`
-- [ ] T013 [P] [US1] Add unit tests for pack Call schema validation and `submitGoForcePackVotes` in `apps/web/tests/unit/go-force/schemas.test.ts` and `apps/web/tests/unit/go-force/game-actions.test.ts`
+- [x] T007 [US1] Extend `go_force_submit_pack_selection`, `go_force_unlock_pack_selection`, and `_go_force_close_pack_internal` in `supabase/migrations/0020_go-force-goty-call.sql` to validate Active/token/Go-vote preconditions, upsert or delete pending `go_force_goty_calls` rows, and atomically resolve pack Calls (`succeeded` vs `clashed`), update `go_force_session_participants.goty_call_used`, and insert `go_force_goty_endorsements` per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md)
+- [x] T008 [P] [US1] Update `parsePackVotesForm` in `apps/web/src/features/go-force/schemas.ts` to validate optional `gotyCallGameId` and require it to be present in `goGameIds`
+- [x] T009 [US1] Update `submitGoForcePackVotes` in `apps/web/src/features/go-force/game-actions.ts` to pass `target_goty_call_game_id` to `go_force_submit_pack_selection`
+- [x] T010 [US1] Update `getFacilitatorSessionView` and `getPlayerSessionView` in `apps/web/src/features/go-force/session-queries.ts` to load `participant.goty_call_used`, `viewerPendingCallGameId` for the signed-in voter, and `endorsementCountsByGameId`
+- [x] T011 [P] [US1] Add GOTY Call toggle control on `Go`-selected cards (and automatic Call clear when `Go` is toggled off) in `apps/web/src/components/go-force/tcg-game-card.tsx`
+- [x] T012 [US1] Wire `gotyCallGameId` state, token availability indicator, and pack submission/unlock behavior in `apps/web/src/components/go-force/tcg-pack-stage.tsx` and `apps/web/src/components/go-force/player-session.tsx`
+- [x] T013 [P] [US1] Add unit tests for pack Call schema validation and `submitGoForcePackVotes` in `apps/web/tests/unit/go-force/schemas.test.ts` and `apps/web/tests/unit/go-force/game-actions.test.ts`
 
 **Checkpoint**: User Story 1 is independently functional and testable (MVP complete).
 
@@ -70,11 +70,11 @@ description: "Task list for Go Force GOTY Call Mechanic implementation"
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] Extend `go_force_submit_final_ballot` and `_go_force_close_final_ballot_internal` in `supabase/migrations/0020_go-force-goty-call.sql` to accept `target_goty_call_game_id`, resolve Final Ballot Calls (`succeeded` vs `clashed`), compute `go_force_results.ordinary_vote_totals`, `go_force_results.endorsement_totals`, and combined `go_force_results.final_vote_totals` per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md), and preserve all top-tally ties as co-winners
-- [ ] T015 [P] [US2] Update `parseFinalBallotForm` in `apps/web/src/features/go-force/schemas.ts` to accept optional `gotyCallGameId`
-- [ ] T016 [US2] Update `submitGoForceFinalBallot` in `apps/web/src/features/go-force/ballot-actions.ts` to pass `target_goty_call_game_id` to `go_force_submit_final_ballot`
-- [ ] T017 [US2] Add Final Ballot GOTY Call selector (independent of ordinary ballot choice, shown only when token is unused and voter is Active) in `apps/web/src/components/go-force/player-session.tsx`
-- [ ] T018 [P] [US2] Add unit tests for Final Ballot Call validation and `submitGoForceFinalBallot` in `apps/web/tests/unit/go-force/schemas.test.ts` and `apps/web/tests/unit/go-force/ballot-actions.test.ts`
+- [x] T014 [US2] Extend `go_force_submit_final_ballot` and `_go_force_close_final_ballot_internal` in `supabase/migrations/0020_go-force-goty-call.sql` to accept `target_goty_call_game_id`, resolve Final Ballot Calls (`succeeded` vs `clashed`), compute `go_force_results.ordinary_vote_totals`, `go_force_results.endorsement_totals`, and combined `go_force_results.final_vote_totals` per [data-model.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/data-model.md), and preserve all top-tally ties as co-winners
+- [x] T015 [P] [US2] Update `parseFinalBallotForm` in `apps/web/src/features/go-force/schemas.ts` to accept optional `gotyCallGameId`
+- [x] T016 [US2] Update `submitGoForceFinalBallot` in `apps/web/src/features/go-force/ballot-actions.ts` to pass `target_goty_call_game_id` to `go_force_submit_final_ballot`
+- [x] T017 [US2] Add Final Ballot GOTY Call selector (independent of ordinary ballot choice, shown only when token is unused and voter is Active) in `apps/web/src/components/go-force/player-session.tsx`
+- [x] T018 [P] [US2] Add unit tests for Final Ballot Call validation and `submitGoForceFinalBallot` in `apps/web/tests/unit/go-force/schemas.test.ts` and `apps/web/tests/unit/go-force/ballot-actions.test.ts`
 
 **Checkpoint**: User Story 2 is independently functional and testable.
 
@@ -88,11 +88,11 @@ description: "Task list for Go Force GOTY Call Mechanic implementation"
 
 ### Implementation for User Story 3
 
-- [ ] T019 [US3] Extend `getFacilitatorSessionView` and `getPlayerSessionView` in `apps/web/src/features/go-force/session-queries.ts` to return `packCallRevealsByPackId` (for closed packs only) and `finalBallotCallReveals` (after Final Ballot close) respecting existing vote-reveal privacy rules
-- [ ] T020 [P] [US3] Extend `getPublishedResults` in `apps/web/src/features/go-force/results-queries.ts` to return `ordinaryVoteTotals`, `endorsementTotals`, `finalVoteTotals`, and `gotyCallHistory` (including successful Endorsements on eliminated games)
-- [ ] T021 [US3] Display Endorsement count badges on surviving cards in `apps/web/src/components/go-force/tcg-game-card.tsx` and pack-close Call reveal banners (success vs. clash) in `apps/web/src/components/go-force/tcg-pack-stage.tsx` and `apps/web/src/components/go-force/facilitator-session.tsx`
-- [ ] T022 [US3] Render separate Ordinary Votes, GOTY Endorsements, Combined Total columns and GOTY Call History section in `apps/web/src/components/go-force/results-page.tsx`
-- [ ] T023 [P] [US3] Add unit tests for Call reveal visibility in `apps/web/tests/unit/go-force/session-queries.test.ts` and results breakdown/history rendering in `apps/web/tests/unit/go-force/results-page.test.tsx`
+- [x] T019 [US3] Extend `getFacilitatorSessionView` and `getPlayerSessionView` in `apps/web/src/features/go-force/session-queries.ts` to return `packCallRevealsByPackId` (for closed packs only) and `finalBallotCallReveals` (after Final Ballot close) respecting existing vote-reveal privacy rules
+- [x] T020 [P] [US3] Extend `getPublishedResults` in `apps/web/src/features/go-force/results-queries.ts` to return `ordinaryVoteTotals`, `endorsementTotals`, `finalVoteTotals`, and `gotyCallHistory` (including successful Endorsements on eliminated games)
+- [x] T021 [US3] Display Endorsement count badges on surviving cards in `apps/web/src/components/go-force/tcg-game-card.tsx` and pack-close Call reveal banners (success vs. clash) in `apps/web/src/components/go-force/tcg-pack-stage.tsx` and `apps/web/src/components/go-force/facilitator-session.tsx`
+- [x] T022 [US3] Render separate Ordinary Votes, GOTY Endorsements, Combined Total columns and GOTY Call History section in `apps/web/src/components/go-force/results-page.tsx`
+- [x] T023 [P] [US3] Add unit tests for Call reveal visibility in `apps/web/tests/unit/go-force/session-queries.test.ts` and results breakdown/history rendering in `apps/web/tests/unit/go-force/results-page.test.tsx`
 
 **Checkpoint**: All user stories (US1, US2, US3) are independently functional and verified.
 
@@ -102,9 +102,9 @@ description: "Task list for Go Force GOTY Call Mechanic implementation"
 
 **Purpose**: End-to-end verification, static checks, and cleanup across all stories.
 
-- [ ] T024 [P] Run `npm run typecheck` and `npm run lint` in `apps/web` and resolve any issues
-- [ ] T025 Run `npm run test:unit` in `apps/web` to verify all Go Force and project unit tests pass
-- [ ] T026 Validate database migration and RPCs against [quickstart.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/quickstart.md) (`npm run supabase:reset` and `npm run test:database` if local Supabase is running)
+- [x] T024 [P] Run `npm run typecheck` and `npm run lint` in `apps/web` and resolve any issues
+- [x] T025 Run `npm run test:unit` in `apps/web` to verify all Go Force and project unit tests pass
+- [x] T026 Validate database migration and RPCs against [quickstart.md](file:///C:/Projects/ga-chronicles/specs/018-goty-call-mechanic/quickstart.md) (`npm run supabase:reset` and `npm run test:database` if local Supabase is running)
 
 ---
 

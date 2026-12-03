@@ -85,8 +85,28 @@ describe("Go Force pack game actions", () => {
     expect(mocks.rpc).toHaveBeenCalledWith("go_force_submit_pack_selection", {
       target_pack: packId,
       selected_game_ids: [gameId1],
+      target_goty_call_game_id: null,
     });
     expect(mocks.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
+  });
+
+  it("submits pack votes with an attached GOTY Call", async () => {
+    mocks.getVerifiedSession.mockResolvedValue({ userId: adminId, roles: ["reader"] });
+    mocks.rpc.mockResolvedValue({ data: { packId, lockedIn: true, autoClosed: false }, error: null });
+
+    const formData = new FormData();
+    formData.set("sessionId", sessionId);
+    formData.set("packId", packId);
+    formData.append("selectedGameIds", gameId1);
+    formData.set("gotyCallGameId", gameId1);
+    const result = await submitGoForcePackVotes({}, formData);
+
+    expect(result.error).toBeUndefined();
+    expect(mocks.rpc).toHaveBeenCalledWith("go_force_submit_pack_selection", {
+      target_pack: packId,
+      selected_game_ids: [gameId1],
+      target_goty_call_game_id: gameId1,
+    });
   });
 
   it("unlocks pack selection and broadcasts update", async () => {

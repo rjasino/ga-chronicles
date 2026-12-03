@@ -27,7 +27,8 @@ async function resolveSessionIdForPack(packId: string): Promise<string | null> {
     .eq("id", packId)
     .maybeSingle();
 
-  const roundJoin = data?.go_force_rounds as { session_id?: string } | { session_id?: string }[] | null;
+  const roundJoin = data?.go_force_rounds as
+    { session_id?: string } | { session_id?: string }[] | null;
   if (Array.isArray(roundJoin)) {
     return roundJoin[0]?.session_id ?? null;
   }
@@ -131,8 +132,9 @@ export async function submitGoForcePackVotes(
   const { data, error } = await supabase.rpc("go_force_submit_pack_selection", {
     target_pack: parsed.data.packId,
     selected_game_ids: parsed.data.selectedGameIds,
+    target_goty_call_game_id: parsed.data.gotyCallGameId ?? null,
   });
-
+  console.log("submitGoForcePackVotes RPC result:", { data, error });
   if (error) {
     return withKnownGoForceFailure(
       error,
@@ -219,12 +221,9 @@ export async function closeGoForcePack(
   });
 
   if (error) {
-    return withKnownGoForceFailure(
-      error,
-      "go-force.pack.close",
-      "The pack could not be closed.",
-      { packId: parsed.data.packId },
-    );
+    return withKnownGoForceFailure(error, "go-force.pack.close", "The pack could not be closed.", {
+      packId: parsed.data.packId,
+    });
   }
 
   if (sessionId) {

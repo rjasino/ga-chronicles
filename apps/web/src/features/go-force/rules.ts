@@ -165,3 +165,46 @@ export function finalistVoteTotals<T extends { gameId: string; title: string }>(
     votes: tally[finalist.gameId] ?? 0,
   }));
 }
+
+export type GotyCallResolution<T extends { callerAccountId: string; sessionGameId: string }> =
+  | { outcome: "none"; succeededCall: null; clashedCalls: [] }
+  | { outcome: "succeeded"; succeededCall: T; clashedCalls: [] }
+  | { outcome: "clashed"; succeededCall: null; clashedCalls: T[] };
+
+/**
+ * Resolves all included GOTY Calls for a pack or Final Ballot close:
+ * 0 calls -> none; 1 call -> succeeded (token spent); 2+ calls -> clashed (tokens refunded).
+ */
+export function resolveGotyCalls<T extends { callerAccountId: string; sessionGameId: string }>(
+  calls: readonly T[],
+): GotyCallResolution<T> {
+  if (calls.length === 0) {
+    return { outcome: "none", succeededCall: null, clashedCalls: [] };
+  }
+  if (calls.length === 1) {
+    return { outcome: "succeeded", succeededCall: calls[0], clashedCalls: [] };
+  }
+  return { outcome: "clashed", succeededCall: null, clashedCalls: [...calls] };
+}
+
+/** Combines ordinary Final Ballot votes with surviving GOTY Endorsements (1 point each). */
+export function combinedFinalTally(
+  ordinaryTally: Readonly<Record<string, number>>,
+  endorsementTally: Readonly<Record<string, number>>,
+): Record<string, number> {
+  const combined: Record<string, number> = {};
+  const gameIds = new Set([...Object.keys(ordinaryTally), ...Object.keys(endorsementTally)]);
+  for (const gameId of gameIds) {
+    const total = (ordinaryTally[gameId] ?? 0) + (endorsementTally[gameId] ?? 0);
+    if (total > 0) combined[gameId] = total;
+  }
+  return combined;
+}
+
+/** Determines Final Ballot winner(s) from combined tally; ties remain co-winners. */
+export function finalBallotWinners(
+  ordinaryTally: Readonly<Record<string, number>>,
+  endorsementTally: Readonly<Record<string, number>>,
+): string[] {
+  return winnersFromTally(combinedFinalTally(ordinaryTally, endorsementTally));
+}

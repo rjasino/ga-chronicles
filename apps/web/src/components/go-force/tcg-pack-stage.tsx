@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { PackWithCards, SessionGameSnapshot } from "@/features/go-force/types";
+import type { GotyCallReveal, PackWithCards, SessionGameSnapshot } from "@/features/go-force/types";
 import { TcgGameCard } from "@/components/go-force/tcg-game-card";
 import { GameInspectModal } from "@/components/go-force/game-inspect-modal";
 
@@ -13,7 +13,12 @@ type TcgPackStageProps = {
   selectedGameIds?: readonly string[];
   maxSelectableReached?: boolean;
   lockedIn?: boolean;
+  endorsementCountsByGameId?: Readonly<Record<string, number>>;
+  callReveals?: readonly GotyCallReveal[];
+  canCall?: boolean;
+  calledGameId?: string | null;
   onToggleGo?: (gameId: string) => void;
+  onToggleCall?: (gameId: string) => void;
 };
 
 export function TcgPackStage({
@@ -24,7 +29,12 @@ export function TcgPackStage({
   selectedGameIds = [],
   maxSelectableReached = false,
   lockedIn = false,
+  endorsementCountsByGameId = {},
+  callReveals = [],
+  canCall = false,
+  calledGameId = null,
   onToggleGo,
+  onToggleCall,
 }: TcgPackStageProps) {
   const [flipOneByOne, setFlipOneByOne] = useState(false);
   const [revealedByPack, setRevealedByPack] = useState<{ packId: string; count: number }>({
@@ -115,6 +125,32 @@ export function TcgPackStage({
         </div>
       )}
 
+      {packClosed && callReveals.length > 0 && (
+        <div
+          className={[
+            "mt-3 border-l-4 px-3 py-2 text-[.9rem]",
+            callReveals[0].outcome === "succeeded"
+              ? "border-gold bg-notice-bg text-ink"
+              : "border-red bg-danger-bg text-danger-ink",
+          ].join(" ")}
+          role="status"
+        >
+          {callReveals[0].outcome === "succeeded" ? (
+            <p className="m-0 font-semibold">
+              ★ GOTY Call Succeeded! {callReveals[0].callerName} endorsed{" "}
+              <strong>{callReveals[0].gameTitle}</strong> (+1 Final Ballot bonus if it reaches the
+              finale).
+            </p>
+          ) : (
+            <p className="m-0 font-semibold">
+              GOTY Call Clash!{" "}
+              {callReveals.map((c) => `${c.callerName} (${c.gameTitle})`).join(" vs. ")} — all
+              Calls canceled and tokens refunded.
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         {pack.cards.map((card, index) => {
           const isSelected = selectedGameIds.includes(card.session_game_id);
@@ -131,8 +167,12 @@ export function TcgPackStage({
               selectable={selectable && !packClosed}
               selected={isSelected}
               disabled={!canToggleThis}
+              endorsementCount={endorsementCountsByGameId[card.session_game_id] ?? 0}
+              canCall={canCall && !lockedIn}
+              called={calledGameId === card.session_game_id}
               staggerIndex={index}
               onToggleGo={onToggleGo}
+              onToggleCall={onToggleCall}
               onInspect={setInspectedGame}
               onManualReveal={!isRevealed ? () => advanceReveal(index + 1) : undefined}
             />
