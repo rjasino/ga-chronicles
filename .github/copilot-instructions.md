@@ -13,3 +13,4 @@ When reviewing pull requests in this repository, apply these checks across both 
 - **Server Boundaries**: Keep `SUPABASE_SERVICE_ROLE_KEY` and server-only helpers (`@/lib/env`, `@/lib/error-logging`) out of `"use client"` components.
 - **Validation & Error Handling**: Validate all Server Action inputs with Zod (`schemas.ts`) and map known domain errors cleanly via `messages.ts` / `withKnownGoForceFailure`.
 - **Testing**: New domain rules, schemas, server actions, queries, and UI behaviors should include corresponding unit tests in `apps/web/tests/unit/`.
+- **Targeted PR E2E (`.github/e2e-targets.txt`)**: PRs may list relevant `tests/e2e/*.spec.ts` files in `.github/e2e-targets.txt` to run only those Playwright specs before merge; check that listed paths exist and avoid leaving unrelated specs in `.github/e2e-targets.txt` when merging to `main`.
