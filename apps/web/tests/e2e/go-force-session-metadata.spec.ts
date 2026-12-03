@@ -60,6 +60,7 @@ test("player open-voting screen displays left cover art, platforms, release date
   await adminPage.getByRole("button", { name: "Create ready session" }).click();
   await adminPage.getByRole("link", { name: "Open the facilitator screen" }).click();
 
+  await expect(adminPage).toHaveURL(/\/admin\/go-force\/sessions\/[^/]+$/);
   const sessionId = adminPage.url().split("/").pop();
   await adminPage.getByRole("button", { name: "Start session" }).click();
   await adminPage.getByRole("button", { name: /Draw next game/i }).click();

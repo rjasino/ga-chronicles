@@ -40,6 +40,7 @@ test("a roster completes TCG pack rounds, auto-closes on lock-in, and declares a
   await page.getByRole("button", { name: "Create ready session" }).click();
   await expect(page.getByRole("link", { name: "Open the facilitator screen" })).toBeVisible();
   await page.getByRole("link", { name: "Open the facilitator screen" }).click();
+  await expect(page).toHaveURL(/\/admin\/go-force\/sessions\/[^/]+$/);
 
   await page.getByRole("button", { name: "Start session" }).click();
   await expect(page.getByText("Round 1 of 3")).toBeVisible();

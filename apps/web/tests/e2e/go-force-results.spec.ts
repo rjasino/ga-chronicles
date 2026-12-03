@@ -49,6 +49,7 @@ test("results stay hidden or incomplete until a completed session is published",
   await page.getByRole("button", { name: "Create ready session" }).click();
   await page.getByRole("link", { name: "Open the facilitator screen" }).click();
   await expect(page).toHaveURL(/\/admin\/go-force\/sessions\/[0-9a-f-]+$/);
+  await expect(page).toHaveURL(/\/admin\/go-force\/sessions\/[^/]+$/);
   const readySessionId = page.url().split("/").pop() as string;
   await viewer.goto(`/go-force/results/${readySessionId}`);
   await expect(viewer.getByRole("heading", { name: "Article not found" })).toBeVisible();

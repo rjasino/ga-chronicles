@@ -33,6 +33,7 @@ test("supports open self-join, self-join lock toggle, and Active/Away pack auto-
     await page.getByLabel(/Local Reader/).check();
     await page.getByRole("button", { name: "Create ready session" }).click();
     await page.getByRole("link", { name: "Open the facilitator screen" }).click();
+    await expect(page).toHaveURL(/\/admin\/go-force\/sessions\/[^/]+$/);
     sessionId = page.url().split("/").pop() ?? "";
     await page.getByRole("button", { name: "Start session" }).click();
     await page.getByRole("button", { name: /Open next pack/ }).click();

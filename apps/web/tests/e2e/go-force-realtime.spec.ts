@@ -30,6 +30,7 @@ test("updates connected spectator and player screens within 2 seconds when packs
     await page.getByLabel(/Local Reader/).check();
     await page.getByRole("button", { name: "Create ready session" }).click();
     await page.getByRole("link", { name: "Open the facilitator screen" }).click();
+    await expect(page).toHaveURL(/\/admin\/go-force\/sessions\/[^/]+$/);
     sessionId = page.url().split("/").pop() ?? "";
     await page.getByRole("button", { name: "Start session" }).click();
 

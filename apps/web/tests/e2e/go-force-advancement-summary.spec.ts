@@ -28,6 +28,7 @@ test("advancement summary updates as packs close across rounds", async ({ page }
     await page.getByLabel(/Local Admin/).check();
     await page.getByRole("button", { name: "Create ready session" }).click();
     await page.getByRole("link", { name: "Open the facilitator screen" }).click();
+    await expect(page).toHaveURL(/\/admin\/go-force\/sessions\/[^/]+$/);
     sessionId = page.url().split("/").pop() ?? "";
     await page.getByRole("button", { name: "Start session" }).click();
     await page.getByRole("button", { name: /Open next pack/ }).click();
