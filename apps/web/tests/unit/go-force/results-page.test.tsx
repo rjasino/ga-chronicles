@@ -53,7 +53,8 @@ const results = {
     goty_year: 2025,
     game_master_id: "10000000-0000-4000-8000-000000000001",
     status: "complete",
-    wheel_fallback_enabled: false,
+    session_mode: "selections",
+    self_join_enabled: true,
     started_at: null,
     final_ballot_deadline_at: null,
     completed_at: "2025-01-02T00:00:00.000Z",
@@ -69,6 +70,7 @@ const results = {
       session_id: "40000000-0000-4000-8000-000000000001",
       round_number: 1,
       status: "complete",
+      pack_size: 10,
       go_limit: 3,
       started_at: null,
       ended_at: null,
@@ -76,6 +78,7 @@ const results = {
     },
   ],
   selections: [selection],
+  packs: [],
   finalBallotVotes: [],
   result: {
     id: "90000000-0000-4000-8000-000000000001",
@@ -90,16 +93,61 @@ const results = {
   finalists: [finalist],
   winners: [finalist],
   roundThreeSelections: [selection],
+  roundsWithPacks: [],
 } satisfies PublicResultsView;
 
 describe("Go Force public results page", () => {
   afterEach(cleanup);
 
-  it("renders cover art for finalists and round selection results", () => {
+  it("renders cover art for finalists and legacy selection results", () => {
     render(<GoForceResultsPage data={results} />);
 
     const coverArt = screen.getAllByRole("img", { name: /Cover art for Game One/ });
     expect(coverArt).toHaveLength(2);
     expect(coverArt[0]).toHaveAttribute("src", "https://cdn.example.test/game-one.webp");
+  });
+
+  it("renders pack-by-pack round history when session_mode is packs", () => {
+    const packResults: PublicResultsView = {
+      ...results,
+      session: { ...results.session, session_mode: "packs" },
+      selections: [],
+      roundsWithPacks: [
+        {
+          round: results.rounds[0]!,
+          packs: [
+            {
+              id: "pack-1",
+              round_id: results.rounds[0]!.id,
+              pack_number: 1,
+              opened_at: "2025-01-01T00:00:00.000Z",
+              voting_deadline_at: null,
+              closed_at: "2025-01-01T00:05:00.000Z",
+              created_at: "2025-01-01T00:00:00.000Z",
+              round: results.rounds[0]!,
+              lockedActiveCount: 1,
+              activeParticipantCount: 1,
+              cards: [
+                {
+                  id: "card-1",
+                  pack_id: "pack-1",
+                  round_id: results.rounds[0]!.id,
+                  session_game_id: game.id,
+                  card_order: 1,
+                  advancement_outcome: "advanced",
+                  game,
+                  goCount: 1,
+                  goVoters: ["Alice"],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    render(<GoForceResultsPage data={packResults} />);
+    expect(screen.getByText(/Pack #1/)).toBeInTheDocument();
+    expect(screen.getByText(/Advanced · 1 go \(Alice\)/)).toBeInTheDocument();
   });
 });

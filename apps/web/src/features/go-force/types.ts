@@ -13,6 +13,8 @@ export const GO_FORCE_SESSION_STATUSES = [
 
 export type GoForceSessionStatus = (typeof GO_FORCE_SESSION_STATUSES)[number];
 
+export type GoForceSessionMode = "selections" | "packs";
+
 export type GoForceVoteChoice = "go" | "no-go" | "abstain";
 
 export type AnnualGameEligibility = "eligible" | "ineligible";
@@ -37,12 +39,18 @@ export type AnnualGame = {
 export type GoForcePageSettings = {
   id: boolean;
   page_visible: boolean;
+  round_1_pack_size: number;
+  round_2_pack_size: number;
+  round_3_pack_size: number;
+  round_1_go_limit: number;
+  round_2_go_limit: number;
+  round_3_go_limit: number;
+  default_self_join_enabled: boolean;
   round_voting_seconds: number;
   round_voting_timed: boolean;
   final_ballot_seconds: number;
   final_ballot_timed: boolean;
   minimum_round_three_go_voters: number;
-  wheel_fallback_enabled: boolean;
   updated_by: string | null;
   updated_at: string;
 };
@@ -52,7 +60,8 @@ export type GoForceSession = {
   goty_year: number;
   game_master_id: string;
   status: GoForceSessionStatus;
-  wheel_fallback_enabled: boolean;
+  session_mode: GoForceSessionMode;
+  self_join_enabled: boolean;
   started_at: string | null;
   final_ballot_deadline_at: string | null;
   completed_at: string | null;
@@ -98,10 +107,57 @@ export type GoForceRound = {
   session_id: string;
   round_number: GoForceRoundNumber;
   status: "pending" | "active" | "complete";
+  pack_size: number;
   go_limit: number;
   started_at: string | null;
   ended_at: string | null;
   created_at: string;
+};
+
+export type GoForcePack = {
+  id: string;
+  round_id: string;
+  pack_number: number;
+  opened_at: string;
+  voting_deadline_at: string | null;
+  closed_at: string | null;
+  created_at: string;
+};
+
+export type GoForcePackCard = {
+  id: string;
+  pack_id: string;
+  round_id: string;
+  session_game_id: string;
+  card_order: number;
+  advancement_outcome: "pending" | "advanced" | "eliminated";
+};
+
+export type GoForcePackVote = {
+  id: string;
+  pack_card_id: string;
+  pack_id: string;
+  participant_account_id: string;
+  created_at: string;
+};
+
+export type GoForcePackLockIn = {
+  pack_id: string;
+  participant_account_id: string;
+  locked_at: string;
+};
+
+export type PackCardWithDetails = GoForcePackCard & {
+  game: SessionGameSnapshot | null;
+  goCount: number;
+  goVoters: string[];
+};
+
+export type PackWithCards = GoForcePack & {
+  round: GoForceRound | null;
+  cards: PackCardWithDetails[];
+  lockedActiveCount: number;
+  activeParticipantCount: number;
 };
 
 export type GameSelection = {
@@ -204,6 +260,7 @@ export type SessionView = {
   games: SessionGameSnapshot[];
   rounds: GoForceRound[];
   selections: SelectionWithVotes[];
+  packs: PackWithCards[];
   finalBallotVotes: FinalBallotVote[];
   result: GOTYResult | null;
 };
@@ -212,8 +269,11 @@ export type FacilitatorSessionView = SessionView & {
   currentRound: GoForceRound | null;
   currentSelection: SelectionWithVotes | null;
   closingSelection: SelectionWithVotes | null;
+  currentPack: PackWithCards | null;
+  closingPack: PackWithCards | null;
   remainingGames: SessionGameSnapshot[];
   selectionProgress: BallotProgress | null;
+  packProgress: BallotProgress | null;
   finalBallotProgress: BallotProgress | null;
   roundAdvancementSummaries: RoundAdvancementSummary[];
   finalists: FinalistWithTitle[];
@@ -224,9 +284,15 @@ export type FacilitatorSessionView = SessionView & {
 
 export type PlayerSessionView = SessionView & {
   participant: SessionParticipant | null;
+  rosterEntry: SessionParticipant | null;
+  isSpectator: boolean;
   currentRound: GoForceRound | null;
   currentSelection: SelectionWithVotes | null;
+  currentPack: PackWithCards | null;
+  closingPack: PackWithCards | null;
   ownVote: GameVote | null;
+  ownPackSelectedGameIds: string[];
+  ownPackLockedIn: boolean;
   ownFinalBallotVote: FinalBallotVote | null;
   goVotesUsedInRound: number;
   goVoteQuotas: GoVoteQuotaUsage[];
@@ -239,4 +305,5 @@ export type PublicResultsView = SessionView & {
   finalists: FinalistWithTitle[];
   winners: FinalistWithTitle[];
   roundThreeSelections: SelectionWithVotes[];
+  roundsWithPacks: { round: GoForceRound; packs: PackWithCards[] }[];
 };

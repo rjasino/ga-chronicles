@@ -1,19 +1,59 @@
 import type { GoForceSessionStatus, GoForceVoteChoice, GoForceRoundNumber } from "@/features/go-force/types";
 
-const GO_LIMITS: Record<GoForceRoundNumber, number> = { 1: 3, 2: 2, 3: 1 };
-const COMPLETION_THRESHOLD = 80;
+export const DEFAULT_PACK_SIZES: Record<GoForceRoundNumber, number> = { 1: 10, 2: 5, 3: 2 };
+export const DEFAULT_GO_LIMITS: Record<GoForceRoundNumber, number> = { 1: 3, 2: 2, 3: 1 };
 
-export function goLimitForRound(round: number): number {
-  if (round === 1 || round === 2 || round === 3) return GO_LIMITS[round];
+export function goLimitForRound(round: number, customLimit?: number): number {
+  if (customLimit !== undefined) {
+    if (!Number.isInteger(customLimit) || customLimit < 1 || customLimit > 20) {
+      throw new Error(`Go limit must be an integer between 1 and 20, received: ${customLimit}`);
+    }
+    return customLimit;
+  }
+  if (round === 1 || round === 2 || round === 3) return DEFAULT_GO_LIMITS[round];
   throw new Error(`Unknown Go Force round: ${round}`);
 }
 
-export function remainingGoVotes(round: number, usedGo: number): number {
-  return Math.max(0, goLimitForRound(round) - Math.max(0, usedGo));
+export function packSizeForRound(round: number, customPackSize?: number): number {
+  if (customPackSize !== undefined) {
+    if (!Number.isInteger(customPackSize) || customPackSize < 1 || customPackSize > 100) {
+      throw new Error(`Pack size must be an integer between 1 and 100, received: ${customPackSize}`);
+    }
+    return customPackSize;
+  }
+  if (round === 1 || round === 2 || round === 3) return DEFAULT_PACK_SIZES[round];
+  throw new Error(`Unknown Go Force round: ${round}`);
 }
 
-export function canSpendGo(round: number, usedGo: number): boolean {
-  return remainingGoVotes(round, usedGo) > 0;
+export function remainingGoVotes(round: number, usedGo: number, customLimit?: number): number {
+  return Math.max(0, goLimitForRound(round, customLimit) - Math.max(0, usedGo));
+}
+
+export function canSpendGo(round: number, usedGo: number, customLimit?: number): boolean {
+  return remainingGoVotes(round, usedGo, customLimit) > 0;
+}
+
+export function canSelectPackGoVotes(
+  round: number,
+  usedGoInEarlierPacks: number,
+  selectedGoInPack: number,
+  customLimit?: number,
+): boolean {
+  if (!Number.isInteger(selectedGoInPack) || selectedGoInPack < 0) return false;
+  return Math.max(0, usedGoInEarlierPacks) + selectedGoInPack <= goLimitForRound(round, customLimit);
+}
+
+export function packCountForPool(poolSize: number, packSize: number): number {
+  if (poolSize <= 0 || packSize <= 0) return 0;
+  return Math.ceil(poolSize / packSize);
+}
+
+export function shouldAutoClosePack(lockedActiveCount: number, activeParticipantCount: number): boolean {
+  return activeParticipantCount > 0 && lockedActiveCount >= activeParticipantCount;
+}
+
+export function shouldAutoCloseFinalBallot(submittedActiveCount: number, activeParticipantCount: number): boolean {
+  return activeParticipantCount > 0 && submittedActiveCount >= activeParticipantCount;
 }
 
 export function gameAdvances(goVotes: number): boolean {
@@ -36,19 +76,24 @@ export type RoundCompletionStatus =
 
 /**
  * Applies the round-end rules. A round with no advancing game stops the session;
- * Round 3 ends in the final ballot only when every active player spent their go.
+ * Round 3 ends in the final ballot once the active Round 3 go-voter minimum is met.
  */
 export function roundCompletionStatus(
   roundNumber: number,
   advancedCount: number,
   roundThreeGoVoterCount: number,
-  minimumRoundThreeGoVoters = 2,
+  minimumRoundThreeGoVoters = 1,
+  activeParticipantCount?: number,
 ): RoundCompletionStatus {
   if (advancedCount <= 0) return { status: "stopped_no_finalists", nextRound: null };
   if (roundNumber === 1) return { status: "live", nextRound: 2 };
   if (roundNumber === 2) return { status: "live", nextRound: 3 };
   if (roundNumber === 3) {
-    if (roundThreeGoVoterCount < minimumRoundThreeGoVoters) {
+    const effectiveMinimum =
+      activeParticipantCount !== undefined
+        ? Math.min(minimumRoundThreeGoVoters, Math.max(0, activeParticipantCount))
+        : minimumRoundThreeGoVoters;
+    if (effectiveMinimum > 0 && roundThreeGoVoterCount < effectiveMinimum) {
       return { status: "incomplete_vote_threshold", nextRound: null };
     }
     return { status: "final_ballot", nextRound: null };
@@ -70,23 +115,12 @@ export function completionPercentage(submitted: number, expected: number): numbe
   return Math.round((clamped / expected) * 10000) / 100;
 }
 
-export function meetsCompletionThreshold(
-  submitted: number,
-  expected: number,
-  roundThreeGoComplete: boolean,
-): boolean {
-  return roundThreeGoComplete && completionPercentage(submitted, expected) >= COMPLETION_THRESHOLD;
-}
-
-export function ballotCloseStatus(
-  submitted: number,
-  expected: number,
-  roundThreeGoComplete: boolean,
-  winnerCount: number,
-): GoForceSessionStatus {
-  return meetsCompletionThreshold(submitted, expected, roundThreeGoComplete) && winnerCount > 0
-    ? "complete"
-    : "incomplete_vote_threshold";
+/**
+ * Final ballot closes into `complete` whenever at least one finalist ballot was submitted
+ * and at least one winner is determined (no 80% global threshold).
+ */
+export function ballotCloseStatus(submittedVotes: number, winnerCount: number): GoForceSessionStatus {
+  return submittedVotes >= 1 && winnerCount > 0 ? "complete" : "incomplete_vote_threshold";
 }
 
 export type CastVote = { participantId: string; choice: GoForceVoteChoice };

@@ -88,14 +88,24 @@ describe("Go Force admin schemas", () => {
     expect(pageVisibilitySchema.safeParse({ pageVisible: false }).success).toBe(true);
   });
 
-  it("requires a non-empty session roster", () => {
-    expect(createSessionSchema.safeParse({ gotyYear: 2026, participantIds: [] }).success).toBe(false);
+  it("permits 0..64 initial participants and optional pack/go overrides", () => {
+    expect(createSessionSchema.safeParse({ gotyYear: 2026, participantIds: [] }).success).toBe(true);
     expect(
       createSessionSchema.safeParse({
         gotyYear: 2026,
         participantIds: ["11111111-1111-4111-8111-111111111111"],
+        packSizes: [12, 6, 3],
+        goLimits: [4, 2, 1],
+        selfJoinEnabled: true,
       }).success,
     ).toBe(true);
+    expect(
+      createSessionSchema.safeParse({
+        gotyYear: 2026,
+        participantIds: [],
+        packSizes: [0, 5, 2],
+      }).success,
+    ).toBe(false);
   });
 
   it("validates result publication input", () => {

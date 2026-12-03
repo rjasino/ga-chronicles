@@ -15,12 +15,21 @@ export async function getPublishedResults(sessionId: string): Promise<PublicResu
   const roundThreeSelections = roundThree
     ? view.selections.filter((selection) => selection.round_id === roundThree.id)
     : [];
+  const roundsWithPacks = [...view.rounds]
+    .sort((a, b) => a.round_number - b.round_number)
+    .map((round) => ({
+      round,
+      packs: view.packs
+        .filter((pack) => pack.round_id === round.id)
+        .sort((a, b) => a.pack_number - b.pack_number),
+    }));
 
   return {
     ...view,
     finalists,
     winners,
     roundThreeSelections,
+    roundsWithPacks,
   };
 }
 

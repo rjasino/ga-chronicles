@@ -2,16 +2,16 @@
 
 import { startTransition, useEffect, useRef, useState } from "react";
 import { expireGoForceFinalBallot } from "@/features/go-force/ballot-actions";
-import { expireGoForceSelection } from "@/features/go-force/game-actions";
+import { expireGoForcePack } from "@/features/go-force/game-actions";
 
 type CountdownProps = {
   deadlineAt: string;
   sessionId: string;
-} & ({ kind: "round"; selectionId: string } | { kind: "final" });
+} & ({ kind: "round"; packId: string } | { kind: "final" });
 
 export function VotingCountdown(props: CountdownProps) {
   const { deadlineAt, sessionId, kind } = props;
-  const selectionId = props.kind === "round" ? props.selectionId : undefined;
+  const packId = props.kind === "round" ? props.packId : undefined;
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [retry, setRetry] = useState(0);
   const attempting = useRef(false);
@@ -42,8 +42,8 @@ export function VotingCountdown(props: CountdownProps) {
     startTransition(async () => {
       try {
         const result =
-          kind === "round" && selectionId
-            ? await expireGoForceSelection(selectionId)
+          kind === "round" && packId
+            ? await expireGoForcePack(packId, sessionId)
             : kind === "final"
               ? await expireGoForceFinalBallot(sessionId)
               : { closed: false };
@@ -56,9 +56,9 @@ export function VotingCountdown(props: CountdownProps) {
         attempting.current = false;
       }
     });
-  }, [kind, retry, secondsLeft, selectionId, sessionId]);
+  }, [kind, packId, retry, secondsLeft, sessionId]);
 
-  const label = kind === "round" ? "Round voting" : "Final ballot";
+  const label = kind === "round" ? "Pack voting" : "Final ballot";
   return (
     <p
       className="go-force-countdown m-0 font-semibold text-blue"

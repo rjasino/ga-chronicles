@@ -1,224 +1,124 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-const actions = vi.hoisted(() => ({
-  createClient: vi.fn(),
-  from: vi.fn(),
+const mocks = vi.hoisted(() => ({
   getVerifiedSession: vi.fn(),
   getFacilitatorSessionView: vi.fn(),
-  spinWheelOfNames: vi.fn(),
-  rpc: vi.fn(),
   publishGoForceSessionUpdate: vi.fn(),
-  refresh: vi.fn(),
+  rpc: vi.fn(),
+  from: vi.fn(),
 }));
 
-vi.mock("next/cache", () => ({ refresh: actions.refresh }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: actions.createClient }));
-vi.mock("@/lib/supabase/session", () => ({ getVerifiedSession: actions.getVerifiedSession }));
+vi.mock("@/lib/supabase/session", () => ({
+  getVerifiedSession: mocks.getVerifiedSession,
+}));
 vi.mock("@/features/go-force/session-queries", () => ({
-  getFacilitatorSessionView: actions.getFacilitatorSessionView,
+  getFacilitatorSessionView: mocks.getFacilitatorSessionView,
 }));
 vi.mock("@/features/go-force/realtime-broadcast", () => ({
-  publishGoForceSessionUpdate: actions.publishGoForceSessionUpdate,
+  publishGoForceSessionUpdate: mocks.publishGoForceSessionUpdate,
 }));
-vi.mock("@/features/go-force/wheel-of-names-client", () => ({
-  spinWheelOfNames: actions.spinWheelOfNames,
-  WheelOfNamesError: class WheelOfNamesError extends Error {
-    constructor(
-      message: string,
-      readonly requestId?: string,
-    ) {
-      super(message);
-      this.name = "WheelOfNamesError";
-    }
-  },
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: vi.fn(async () => ({
+    rpc: mocks.rpc,
+    from: mocks.from,
+  })),
 }));
 
 import {
-  closeGoForceSelection,
-  commitGoForceSelection,
-  drawGoForceSelection,
-  submitGoForceGameVote,
+  closeGoForcePack,
+  expireGoForcePack,
+  openGoForcePack,
+  submitGoForcePackVotes,
+  unlockGoForcePackVotes,
 } from "@/features/go-force/game-actions";
 
-const sessionId = "40000000-0000-4000-8000-000000000001";
-const gameId = "60000000-0000-4000-8000-000000000001";
-const animation =
-  "UklGRkAAAABXRUJQVlA4WAoAAAAQAAAAAAAAAAAAQUxQSAIAAAAAAFZQOCAYAAAAMAEAnQEqAQABAAFAJiWkAANwAP79NmgA";
+const sessionId = "10000000-0000-4000-8000-000000000001";
+const packId = "20000000-0000-4000-8000-000000000001";
+const gameId1 = "30000000-0000-4000-8000-000000000001";
+const gameId2 = "30000000-0000-4000-8000-000000000002";
+const adminId = "40000000-0000-4000-8000-000000000001";
 
-function drawForm() {
-  const formData = new FormData();
-  formData.set("sessionId", sessionId);
-  return formData;
-}
-
-function voteForm(selectionId: string, choice: "go" | "no-go") {
-  const formData = new FormData();
-  formData.set("selectionId", selectionId);
-  formData.set("choice", choice);
-  return formData;
-}
-
-function lookupQuery(data: unknown, error: unknown = null) {
-  const query: Record<string, (...args: unknown[]) => unknown> = {};
-  query.select = () => query;
-  query.eq = () => query;
-  query.maybeSingle = () => Promise.resolve({ data, error });
-  return query;
-}
-
-describe("drawGoForceSelection", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    actions.getVerifiedSession.mockResolvedValue({
-      userId: "facilitator-id",
-      username: "facilitator",
-      roles: ["admin"],
-    });
-    actions.getFacilitatorSessionView.mockResolvedValue({
-      session: { game_master_id: "facilitator-id", status: "live" },
-      currentRound: { id: "round-id", round_number: 1 },
-      currentSelection: null,
-      remainingGames: [{ id: gameId, title_snapshot: "Game One" }],
-    });
-    actions.createClient.mockResolvedValue({ rpc: actions.rpc });
-    vi.spyOn(console, "error").mockImplementation(() => {});
-  });
-
+describe("Go Force pack game actions", () => {
   afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("does not commit or publish when provider response processing fails", async () => {
-    actions.spinWheelOfNames.mockRejectedValue(new Error("Maximum call stack size exceeded"));
-
-    await expect(drawGoForceSelection({}, drawForm())).resolves.toMatchObject({
-      error: "Wheel of Names could not complete the spin. Please retry.",
-      errorId: expect.any(String),
-    });
-
-    expect(actions.createClient).not.toHaveBeenCalled();
-    expect(actions.rpc).not.toHaveBeenCalled();
-    expect(actions.publishGoForceSessionUpdate).not.toHaveBeenCalled();
-    expect(actions.refresh).not.toHaveBeenCalled();
-  });
-
-  it("returns the validated provider winner and animation without committing or publishing", async () => {
-    actions.spinWheelOfNames.mockResolvedValue({
-      animation,
-      animationFormat: "webp",
-      winner: { id: gameId, text: "Game One" },
-    });
-    await expect(drawGoForceSelection({}, drawForm())).resolves.toEqual({
-      gameId,
-      title: "Game One",
-      animation,
-      animationFormat: "webp",
-      animationDurationMs: 0,
-    });
-
-    expect(actions.createClient).not.toHaveBeenCalled();
-    expect(actions.rpc).not.toHaveBeenCalled();
-    expect(actions.publishGoForceSessionUpdate).not.toHaveBeenCalled();
-  });
-
-  it("commits a still-eligible winner only when the facilitator opens voting", async () => {
-    actions.rpc.mockResolvedValue({
-      data: { selectionId: "selection-id", title: "Game One" },
-      error: null,
-    });
-
-    await expect(commitGoForceSelection(sessionId, gameId)).resolves.toEqual({
-      selectionId: "selection-id",
-      gameId,
-      title: "Game One",
-      success: "Game One is up for a vote.",
-    });
-
-    expect(actions.rpc).toHaveBeenCalledWith("go_force_commit_selection", {
-      target_session: sessionId,
-      target_game: gameId,
-    });
-    expect(actions.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
-    expect(actions.refresh).not.toHaveBeenCalled();
-  });
-
-  it("does not commit a candidate that is no longer in the active round pool", async () => {
-    actions.getFacilitatorSessionView.mockResolvedValue({
-      session: { game_master_id: "facilitator-id", status: "live" },
-      currentRound: { id: "round-id", round_number: 1 },
-      currentSelection: null,
-      remainingGames: [],
-    });
-
-    await expect(commitGoForceSelection(sessionId, gameId)).resolves.toEqual({
-      error: "The selected game is no longer eligible. Please spin again.",
-    });
-    expect(actions.rpc).not.toHaveBeenCalled();
-    expect(actions.publishGoForceSessionUpdate).not.toHaveBeenCalled();
-  });
-});
-
-describe("game vote and close broadcasts", () => {
-  const selectionId = "43000000-0000-4000-8000-000000000101";
-  const otherSessionId = "40000000-0000-4000-8000-000000000102";
-
-  beforeEach(() => {
     vi.clearAllMocks();
-    actions.getVerifiedSession.mockResolvedValue({
-      userId: "player-id",
-      username: "player",
-      roles: [],
-    });
-    actions.from.mockImplementation((table: string) => {
-      if (table === "go_force_selections") {
-        return lookupQuery({ round_id: "42000000-0000-4000-8000-000000000101" });
-      }
-      return lookupQuery({ session_id: sessionId });
-    });
-    actions.createClient.mockResolvedValue({ from: actions.from, rpc: actions.rpc });
-    actions.rpc.mockResolvedValue({ data: { choice: "go" }, error: null });
   });
 
-  it("resolves the session before committing a game vote and publishes after success", async () => {
-    await expect(submitGoForceGameVote({}, voteForm(selectionId, "go"))).resolves.toMatchObject({
-      success: "Go vote recorded.",
+  it("opens a CSPRNG-shuffled pack and broadcasts update", async () => {
+    mocks.getVerifiedSession.mockResolvedValue({ userId: adminId, roles: ["admin"] });
+    mocks.getFacilitatorSessionView.mockResolvedValue({
+      session: { id: sessionId, game_master_id: adminId, status: "live" },
+      currentRound: { id: "r1", round_number: 1, pack_size: 2, go_limit: 3 },
+      currentPack: null,
+      remainingGames: [{ id: gameId1 }, { id: gameId2 }],
     });
+    mocks.rpc.mockResolvedValue({ data: { packId, packNumber: 1 }, error: null });
 
-    expect(actions.rpc).toHaveBeenCalledWith("go_force_submit_game_vote", {
-      target_selection: selectionId,
-      vote_choice: "go",
-    });
-    expect(actions.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
-  });
-
-  it("uses the selection's server-resolved session when closing and publishing", async () => {
-    actions.rpc.mockResolvedValue({
-      data: { outcome: "advanced", goVotes: 2 },
-      error: null,
-    });
     const formData = new FormData();
-    formData.set("selectionId", selectionId);
-    formData.set("sessionId", otherSessionId);
+    formData.set("sessionId", sessionId);
+    const result = await openGoForcePack({}, formData);
 
-    await expect(closeGoForceSelection({}, formData)).resolves.toMatchObject({
-      success: "Voting closed. The game advances with 2 go votes.",
-    });
-
-    expect(actions.rpc).toHaveBeenCalledWith("go_force_close_selection", {
-      target_selection: selectionId,
-    });
-    expect(actions.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
-    expect(actions.refresh).not.toHaveBeenCalled();
-    expect(actions.publishGoForceSessionUpdate).not.toHaveBeenCalledWith(otherSessionId);
+    expect(result.error).toBeUndefined();
+    expect(result.packId).toBe(packId);
+    expect(result.packNumber).toBe(1);
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      "go_force_open_pack",
+      expect.objectContaining({
+        target_session: sessionId,
+        shuffled_card_game_ids: expect.arrayContaining([gameId1, gameId2]),
+      }),
+    );
+    expect(mocks.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
   });
 
-  it("does not commit or publish a vote when its session lookup fails", async () => {
-    actions.from.mockImplementationOnce(() => lookupQuery(null, new Error("lookup failed")));
+  it("submits pack votes and reports auto-close when last active player locks in", async () => {
+    mocks.getVerifiedSession.mockResolvedValue({ userId: adminId, roles: ["reader"] });
+    mocks.rpc.mockResolvedValue({ data: { packId, lockedIn: true, autoClosed: true }, error: null });
 
-    await expect(submitGoForceGameVote({}, voteForm(selectionId, "go"))).resolves.toMatchObject({
-      error: "The selected game could not be loaded. Please retry.",
+    const formData = new FormData();
+    formData.set("sessionId", sessionId);
+    formData.set("packId", packId);
+    formData.append("selectedGameIds", gameId1);
+    const result = await submitGoForcePackVotes({}, formData);
+
+    expect(result.error).toBeUndefined();
+    expect(result.success).toMatch(/closed/i);
+    expect(mocks.rpc).toHaveBeenCalledWith("go_force_submit_pack_selection", {
+      target_pack: packId,
+      selected_game_ids: [gameId1],
     });
-    expect(actions.rpc).not.toHaveBeenCalled();
-    expect(actions.publishGoForceSessionUpdate).not.toHaveBeenCalled();
+    expect(mocks.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
+  });
+
+  it("unlocks pack selection and broadcasts update", async () => {
+    mocks.getVerifiedSession.mockResolvedValue({ userId: adminId, roles: ["reader"] });
+    mocks.rpc.mockResolvedValue({ data: { packId, unlocked: true }, error: null });
+
+    const formData = new FormData();
+    formData.set("sessionId", sessionId);
+    formData.set("packId", packId);
+    const result = await unlockGoForcePackVotes({}, formData);
+
+    expect(result.error).toBeUndefined();
+    expect(mocks.rpc).toHaveBeenCalledWith("go_force_unlock_pack_selection", {
+      target_pack: packId,
+    });
+    expect(mocks.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
+  });
+
+  it("closes a pack manually and expires a pack on timeout", async () => {
+    mocks.getVerifiedSession.mockResolvedValue({ userId: adminId, roles: ["admin"] });
+    mocks.rpc
+      .mockResolvedValueOnce({ data: { packId, closed: true, advancedCount: 2 }, error: null })
+      .mockResolvedValueOnce({ data: { closed: true }, error: null });
+
+    const closeForm = new FormData();
+    closeForm.set("sessionId", sessionId);
+    closeForm.set("packId", packId);
+    const closeResult = await closeGoForcePack({}, closeForm);
+    expect(closeResult.success).toContain("2 games advance");
+
+    const expireResult = await expireGoForcePack(packId, sessionId);
+    expect(expireResult).toEqual({ closed: true });
+    expect(mocks.publishGoForceSessionUpdate).toHaveBeenCalledTimes(2);
   });
 });

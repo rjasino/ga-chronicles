@@ -85,6 +85,9 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
       </section>
 
       {rounds.map((round) => {
+        const roundPacks = (data.roundsWithPacks ?? [])
+          .find((entry) => entry.round.id === round.id)
+          ?.packs ?? [];
         const roundSelections = selections.filter((selection) => selection.round_id === round.id);
         return (
           <section
@@ -104,7 +107,46 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
                 : `Games that advanced from Round ${round.round_number - 1}.`}{" "}
               {round.go_limit} go vote{round.go_limit === 1 ? "" : "s"} per player.
             </p>
-            {roundSelections.length ? (
+            {session.session_mode === "packs" ? (
+              roundPacks.length ? (
+                <div className="m-4 grid gap-4">
+                  {roundPacks.map((pack) => (
+                    <div key={pack.id} className="border border-line bg-paper p-4">
+                      <h3 className="m-0 font-display text-[1.25rem] text-blue">
+                        Pack #{pack.pack_number} ({pack.cards.length}{" "}
+                        {pack.cards.length === 1 ? "card" : "cards"})
+                      </h3>
+                      <ul className="m-3 grid list-none gap-3 p-0 sm:grid-cols-2">
+                        {pack.cards.map((card) => (
+                          <li key={card.id} className="border border-line bg-card p-3">
+                            <p className="m-0 font-semibold">
+                              #{card.card_order} · {card.game?.title_snapshot ?? "Game"}
+                            </p>
+                            <p
+                              className={
+                                card.advancement_outcome === "advanced"
+                                  ? "m-0 mt-1 text-[.88rem] font-semibold text-success-ink"
+                                  : "m-0 mt-1 text-[.88rem] text-muted"
+                              }
+                            >
+                              {card.advancement_outcome === "advanced"
+                                ? `Advanced · ${card.goCount} go${
+                                    card.goVoters.length
+                                      ? ` (${card.goVoters.join(", ")})`
+                                      : ""
+                                  }`
+                                : "Eliminated"}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted">No packs were opened in this round.</p>
+              )
+            ) : roundSelections.length ? (
               <ul className="m-4 grid list-none gap-4 p-0">
                 {roundSelections.map((selection) => {
                   const goCount = selection.votes.filter((vote) => vote.choice === "go").length;

@@ -33,12 +33,18 @@ const data = {
   settings: {
     id: true,
     page_visible: true,
-    round_voting_seconds: 10,
-    round_voting_timed: true,
-    final_ballot_seconds: 10,
-    final_ballot_timed: true,
-    minimum_round_three_go_voters: 2,
-    wheel_fallback_enabled: false,
+    round_1_pack_size: 10,
+    round_2_pack_size: 5,
+    round_3_pack_size: 2,
+    round_1_go_limit: 3,
+    round_2_go_limit: 2,
+    round_3_go_limit: 1,
+    default_self_join_enabled: true,
+    round_voting_seconds: 60,
+    round_voting_timed: false,
+    final_ballot_seconds: 60,
+    final_ballot_timed: false,
+    minimum_round_three_go_voters: 1,
     updated_by: null,
     updated_at: "2025-01-01T00:00:00.000Z",
   },
@@ -93,10 +99,15 @@ describe("Go Force admin tabs and annual games table", () => {
     const settingsTab = screen.getByRole("tab", { name: "Page & timers" });
     expect(settingsTab).toHaveAttribute("aria-selected", "true");
     expect(screen.getByLabelText("Show the public Go Force page")).toBeInTheDocument();
-    expect(screen.getByLabelText("Round vote duration (seconds)")).toBeInTheDocument();
-    expect(screen.getByLabelText("Use a timer for round votes")).toBeChecked();
-    expect(screen.getByLabelText("Use a timer for the final ballot")).toBeChecked();
-    expect(screen.getByLabelText("Minimum Round 3 Go voters")).toHaveValue(2);
+    expect(screen.getByLabelText("Round 1 pack size")).toHaveValue(10);
+    expect(screen.getByLabelText("Round 1 Go limit")).toHaveValue(3);
+    expect(
+      screen.getByLabelText("Enable open self-join by default for new sessions"),
+    ).toBeChecked();
+    expect(screen.getByLabelText("Pack vote duration (seconds)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Use a timer for pack votes")).not.toBeChecked();
+    expect(screen.getByLabelText("Use a timer for the final ballot")).not.toBeChecked();
+    expect(screen.getByLabelText("Minimum Round 3 Go voters")).toHaveValue(1);
 
     fireEvent.keyDown(settingsTab, { key: "ArrowRight" });
     expect(screen.getByRole("tab", { name: "Annual games" })).toHaveAttribute(

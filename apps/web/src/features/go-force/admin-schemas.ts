@@ -45,18 +45,22 @@ export const annualGameInputSchema = z.object({
   coverArtUrl: optionalCoverUrl,
 });
 
+const packSizeField = z.coerce.number().int().min(1).max(100);
+const goLimitField = z.coerce.number().int().min(1).max(20);
+
 export const goForceVotingSettingsSchema = z.object({
+  round1PackSize: packSizeField.default(10),
+  round2PackSize: packSizeField.default(5),
+  round3PackSize: packSizeField.default(2),
+  round1GoLimit: goLimitField.default(3),
+  round2GoLimit: goLimitField.default(2),
+  round3GoLimit: goLimitField.default(1),
+  defaultSelfJoinEnabled: z.boolean().default(true),
   roundVotingSeconds: z.coerce.number().int().min(5).max(600),
   roundVotingTimed: z.boolean(),
   finalBallotSeconds: z.coerce.number().int().min(5).max(600),
   finalBallotTimed: z.boolean(),
   minimumRoundThreeGoVoters: z.coerce.number().int().min(1).max(64),
-  wheelFallbackEnabled: z.boolean().default(false),
-});
-
-export const setWheelFallbackSchema = z.object({
-  sessionId: z.uuid("Choose a valid Go Force session."),
-  wheelFallbackEnabled: z.boolean(),
 });
 
 export const pageVisibilitySchema = z.object({
@@ -70,11 +74,25 @@ export const createSessionSchema = z.object({
     .min(2000, "Choose a year from 2000 onward.")
     .max(2100, "Choose a year no later than 2100."),
   participantIds: sessionRosterSchema,
+  packSizes: z.tuple([packSizeField, packSizeField, packSizeField]).optional(),
+  goLimits: z.tuple([goLimitField, goLimitField, goLimitField]).optional(),
+  selfJoinEnabled: z.boolean().optional(),
 });
 
 export const addSessionParticipantSchema = z.object({
   sessionId: z.uuid("Choose a valid Go Force session."),
   accountId: z.uuid("Choose a valid player to add."),
+});
+
+export const setSelfJoinSchema = z.object({
+  sessionId: z.uuid("Choose a valid Go Force session."),
+  enabled: z.boolean(),
+});
+
+export const setParticipantActiveSchema = z.object({
+  sessionId: z.uuid("Choose a valid Go Force session."),
+  accountId: z.uuid("Choose a valid participant account."),
+  active: z.boolean(),
 });
 
 export const resultVisibilitySchema = z.object({

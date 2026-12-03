@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { finalBallotInputSchema, gameVoteInputSchema, parseFinalBallotForm, parseGameVoteForm } from "@/features/go-force/schemas";
+import {
+  finalBallotInputSchema,
+  gameVoteInputSchema,
+  packActionInputSchema,
+  packVoteInputSchema,
+  parseFinalBallotForm,
+  parseGameVoteForm,
+  parsePackIdForm,
+  parsePackVoteForm,
+} from "@/features/go-force/schemas";
 
 const selectionId = "11111111-1111-4111-8111-111111111111";
 const sessionId = "22222222-2222-4222-8222-222222222222";
+const gameId1 = "33333333-3333-4333-8333-333333333333";
+const gameId2 = "44444444-4444-4444-8444-444444444444";
 
 describe("Go Force input schemas", () => {
   it("accepts go and no-go game votes", () => {
@@ -44,5 +55,28 @@ describe("Go Force input schemas", () => {
     const ballot = parseFinalBallotForm(ballotForm);
     expect(ballot.success).toBe(true);
     if (ballot.success) expect(ballot.data.remark).toBe("A remarkable year.");
+  });
+
+  it("validates pack vote submission, unlock, and close forms", () => {
+    expect(
+      packVoteInputSchema.safeParse({ packId: selectionId, selectedGameIds: [gameId1, gameId2] })
+        .success,
+    ).toBe(true);
+    expect(packActionInputSchema.safeParse({ packId: "bad-id" }).success).toBe(false);
+
+    const packVoteForm = new FormData();
+    packVoteForm.set("packId", selectionId);
+    packVoteForm.append("selectedGameIds", gameId1);
+    packVoteForm.append("selectedGameIds", gameId1);
+    packVoteForm.append("selectedGameIds", gameId2);
+    const parsedPackVote = parsePackVoteForm(packVoteForm);
+    expect(parsedPackVote.success).toBe(true);
+    if (parsedPackVote.success) {
+      expect(parsedPackVote.data.selectedGameIds).toEqual([gameId1, gameId2]);
+    }
+
+    const packIdForm = new FormData();
+    packIdForm.set("packId", selectionId);
+    expect(parsePackIdForm(packIdForm).success).toBe(true);
   });
 });

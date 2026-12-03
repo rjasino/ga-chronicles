@@ -1,23 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { GoForceLiveRefresh } from "@/components/go-force/live-refresh";
 import { GameDetailsCard } from "@/components/go-force/game-details-card";
 import { RoundAdvancementCard } from "@/components/go-force/round-advancement-card";
+import { TcgPackStage } from "@/components/go-force/tcg-pack-stage";
+import { PackSoundCues } from "@/components/go-force/pack-sound-cues";
 import { VotingCountdown } from "@/components/go-force/voting-countdown";
-import { VoteChoiceLabel } from "@/components/go-force/vote-choice-label";
 import { useGoForceLocalMutation } from "@/components/go-force/use-local-mutation";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Select, TextArea } from "@/components/ui/text-field";
-import { submitGoForceGameVote, type GameActionState } from "@/features/go-force/game-actions";
+import {
+  submitGoForcePackVotes,
+  unlockGoForcePackVotes,
+  type GameActionState,
+} from "@/features/go-force/game-actions";
 import {
   submitGoForceFinalBallot,
   type BallotActionState,
 } from "@/features/go-force/ballot-actions";
-import { remainingGoVotes } from "@/features/go-force/rules";
-import type { PlayerSessionView } from "@/features/go-force/types";
+import {
+  selfJoinGoForceSession,
+  toggleGoForceParticipantActive,
+  type SessionActionState,
+} from "@/features/go-force/session-actions";
+import { goLimitForRound } from "@/features/go-force/rules";
+import type { PackWithCards, PlayerSessionView } from "@/features/go-force/types";
 
 function GoVoteQuotaCard({ data }: { data: PlayerSessionView }) {
   if (data.goVoteQuotas.length === 0) return null;
@@ -48,39 +58,174 @@ function GoVoteQuotaCard({ data }: { data: PlayerSessionView }) {
   );
 }
 
-function VoteForm({
-  selectionId,
-  canGo,
-  remaining,
-}: {
-  selectionId: string;
-  canGo: boolean;
-  remaining: number;
-}) {
+function SelfJoinBanner({ sessionId, canJoin }: { sessionId: string; canJoin: boolean }) {
   const [state, action, pending] = useActionState(
-    submitGoForceGameVote,
-    {} satisfies GameActionState,
+    selfJoinGoForceSession,
+    {} satisfies SessionActionState,
   );
   const onSubmit = useGoForceLocalMutation(pending);
+
   return (
-    <form className="form-stack go-force-vote" action={action} onSubmit={onSubmit}>
-      <input type="hidden" name="selectionId" value={selectionId} />
-      <div className="form-actions">
-        <Button purpose="success" name="choice" value="go" pending={pending} disabled={!canGo}>
-          Go
-        </Button>
-        <Button purpose="error" name="choice" value="no-go" pending={pending}>
-          No-go
-        </Button>
-      </div>
-      <p className="m-0 text-[.88rem] text-muted">
-        {canGo
-          ? `${remaining} go vote${remaining === 1 ? "" : "s"} left this round.`
-          : "No go votes left this round. You can still vote no-go."}
+    <section className="go-force-card border-2 border-blue bg-paper p-5">
+      <h2 className="m-0 font-display text-[1.4rem] text-blue">Watching as a spectator</h2>
+      <p className="m-0 mt-1 text-muted">
+        {canJoin
+          ? "Open self-join is enabled. Join the roster anytime to vote on open packs and the final ballot."
+          : "Self-join is currently closed for this session, so you can watch the live pack reveals as a spectator."}
       </p>
+      {canJoin && (
+        <form className="mt-3" action={action} onSubmit={onSubmit}>
+          <input type="hidden" name="sessionId" value={sessionId} />
+          <Button purpose="primary" pending={pending}>
+            Join as Voter
+          </Button>
+        </form>
+      )}
       {state.error && <Message tone="error">{state.error}</Message>}
       {state.success && <Message tone="success">{state.success}</Message>}
+    </section>
+  );
+}
+
+function ActiveAwayControls({
+  sessionId,
+  accountId,
+  active,
+}: {
+  sessionId: string;
+  accountId: string;
+  active: boolean;
+}) {
+  const [state, action, pending] = useActionState(
+    toggleGoForceParticipantActive,
+    {} satisfies SessionActionState,
+  );
+  const onSubmit = useGoForceLocalMutation(pending);
+
+  return (
+    <form action={action} onSubmit={onSubmit} className="inline-flex flex-wrap items-center gap-2">
+      <input type="hidden" name="sessionId" value={sessionId} />
+      <input type="hidden" name="accountId" value={accountId} />
+      <input type="hidden" name="active" value={active ? "false" : "true"} />
+      <Button purpose={active ? "secondary" : "primary"} pending={pending}>
+        {active ? "Step Away" : "Return to Active"}
+      </Button>
+      {state.error && <span className="text-[.85rem] text-red">{state.error}</span>}
     </form>
+  );
+}
+
+function PackVotingSection({
+  sessionId,
+  pack,
+  remainingInDeck,
+  roundLimit,
+  usedInEarlierPacks,
+  initialSelectedGameIds,
+  lockedIn,
+}: {
+  sessionId: string;
+  pack: PackWithCards;
+  remainingInDeck: number;
+  roundLimit: number;
+  usedInEarlierPacks: number;
+  initialSelectedGameIds: string[];
+  lockedIn: boolean;
+}) {
+  const [selectedIds, setSelectedIds] = useState<string[]>(initialSelectedGameIds);
+  const [submitState, submitAction, submitPending] = useActionState(
+    submitGoForcePackVotes,
+    {} satisfies GameActionState,
+  );
+  const [unlockState, unlockAction, unlockPending] = useActionState(
+    unlockGoForcePackVotes,
+    {} satisfies GameActionState,
+  );
+  const onSubmitLockIn = useGoForceLocalMutation(submitPending);
+  const onSubmitUnlock = useGoForceLocalMutation(unlockPending);
+
+  const maxAllowedInPack = Math.max(0, roundLimit - usedInEarlierPacks);
+  const remainingAfterSelection = Math.max(0, maxAllowedInPack - selectedIds.length);
+
+  function handleToggleGo(gameId: string) {
+    if (lockedIn) return;
+    setSelectedIds((prev) => {
+      if (prev.includes(gameId)) {
+        return prev.filter((id) => id !== gameId);
+      }
+      if (prev.length >= maxAllowedInPack) {
+        return prev;
+      }
+      return [...prev, gameId];
+    });
+  }
+
+  return (
+    <div className="mt-4 grid gap-4">
+      {pack.voting_deadline_at && (
+        <VotingCountdown
+          kind="round"
+          deadlineAt={pack.voting_deadline_at}
+          sessionId={sessionId}
+          packId={pack.id}
+        />
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-line bg-paper px-4 py-2.5 text-[.92rem]">
+        <span>
+          Go budget this round:{" "}
+          <strong>
+            {remainingAfterSelection} of {roundLimit}
+          </strong>{" "}
+          remaining
+        </span>
+        <span className="text-muted">
+          {selectedIds.length} selected in this pack · unpicked cards count as pass
+        </span>
+      </div>
+
+      <TcgPackStage
+        pack={pack}
+        remainingInDeck={remainingInDeck}
+        selectable
+        selectedGameIds={selectedIds}
+        maxSelectableReached={selectedIds.length >= maxAllowedInPack}
+        lockedIn={lockedIn}
+        onToggleGo={handleToggleGo}
+      />
+
+      {lockedIn ? (
+        <form action={unlockAction} onSubmit={onSubmitUnlock} className="form-stack border border-blue bg-paper p-4">
+          <input type="hidden" name="sessionId" value={sessionId} />
+          <input type="hidden" name="packId" value={pack.id} />
+          <p className="m-0 font-semibold text-blue">
+            Your choices are locked in ({selectedIds.length} Go). Waiting for other active voters or pack close.
+          </p>
+          {unlockState.error && <Message tone="error">{unlockState.error}</Message>}
+          {unlockState.success && <Message tone="success">{unlockState.success}</Message>}
+          <div>
+            <Button purpose="secondary" pending={unlockPending}>
+              Edit / Unlock Choices
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <form action={submitAction} onSubmit={onSubmitLockIn} className="form-stack border border-line bg-paper p-4">
+          <input type="hidden" name="sessionId" value={sessionId} />
+          <input type="hidden" name="packId" value={pack.id} />
+          {selectedIds.map((gameId) => (
+            <input key={gameId} type="hidden" name="selectedGameIds" value={gameId} />
+          ))}
+          {submitState.error && <Message tone="error">{submitState.error}</Message>}
+          {submitState.success && <Message tone="success">{submitState.success}</Message>}
+          <div>
+            <Button purpose="primary" pending={submitPending}>
+              Lock In Choices ({selectedIds.length} Go)
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -125,88 +270,108 @@ function BallotForm({
   );
 }
 
-function ClosedSelectionSummary({ data }: { data: PlayerSessionView }) {
-  if (!data.currentRound) return null;
-  const closed = data.selections
-    .filter(
-      (selection) => selection.round_id === data.currentRound?.id && selection.voting_closed_at,
-    )
-    .slice(-1)[0];
-  if (!closed) return null;
-  const ownVote = closed.votes.find(
-    (vote) => vote.participant_account_id === data.participant?.account_id,
-  );
-  const groupResult = data.closedSelectionSummaries[closed.id];
-  const goVotes =
-    groupResult?.goVotes ?? closed.votes.filter((vote) => vote.choice === "go").length;
-  return (
-    <section className="go-force-card border border-line bg-paper p-5" aria-live="polite">
-      <p className="article-type m-0 mb-1 text-[.75rem] font-bold tracking-[.06em] text-red uppercase">
-        Last selection
-      </p>
-      <h3 className="m-0 font-display text-[1.35rem] text-blue">
-        {closed.game?.title_snapshot ?? "Selected game"}
-      </h3>
-      <p className="m-0 mt-2">
-        {closed.advancement_outcome === "advanced" ? (
-          <>
-            Advanced with {goVotes} <VoteChoiceLabel choice="go" /> vote{goVotes === 1 ? "" : "s"}.
-          </>
-        ) : (
-          <>
-            Eliminated: 0 <VoteChoiceLabel choice="go" /> votes.
-          </>
-        )}
-      </p>
-      {ownVote && (
-        <p className="m-0 mt-2 text-muted">
-          Your vote: <VoteChoiceLabel choice={ownVote.choice} />
-        </p>
-      )}
-    </section>
-  );
-}
-
 export function PlayerSession({ data }: { data: PlayerSessionView }) {
   const {
     session,
     participant,
+    rosterEntry,
+    isSpectator,
     currentRound,
-    currentSelection,
-    ownVote,
+    currentPack,
+    closingPack,
+    ownPackSelectedGameIds,
+    ownPackLockedIn,
     ownFinalBallotVote,
     finalists,
   } = data;
 
-  if (!participant) {
-    return (
-      <section className="go-force-card border border-line bg-paper p-5">
-        <h2 className="m-0 font-display text-[1.5rem] text-blue">
-          You are not on this session roster
-        </h2>
-        <p>
-          Ask the game master or an admin to add you to this active session, then refresh this page
-          to join the current game.
-        </p>
-      </section>
-    );
-  }
+  const canJoinOpenSession =
+    !rosterEntry &&
+    session.self_join_enabled &&
+    data.participants.length < 64 &&
+    (session.status === "ready" || session.status === "live" || session.status === "final_ballot");
+
+  const displayedPack = currentPack ?? closingPack;
+  const currentRoundPacks = currentRound
+    ? data.packs.filter((p) => p.round_id === currentRound.id)
+    : [];
+  const drawnCountInRound = currentRoundPacks.reduce((sum, p) => sum + p.cards.length, 0);
+  const roundPoolCount = currentRound
+    ? currentRound.round_number === 1
+      ? data.games.length
+      : data.packs
+          .filter((p) => {
+            const priorRound = data.rounds.find(
+              (r) => r.round_number === currentRound.round_number - 1,
+            );
+            return priorRound ? p.round_id === priorRound.id : false;
+          })
+          .flatMap((p) => p.cards)
+          .filter((c) => c.advancement_outcome === "advanced").length
+    : 0;
+  const remainingInDeck = Math.max(0, roundPoolCount - drawnCountInRound);
+
+  const usedInEarlierPacks =
+    currentRound && currentPack
+      ? Math.max(0, data.goVotesUsedInRound - ownPackSelectedGameIds.length)
+      : data.goVotesUsedInRound;
 
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 font-semibold">Playing as {participant.display_name_snapshot}</p>
-        <GoForceLiveRefresh sessionId={session.id} />
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="m-0 font-semibold">
+            {participant
+              ? `Playing as ${participant.display_name_snapshot} (Active)`
+              : rosterEntry
+                ? `${rosterEntry.display_name_snapshot} (Away)`
+                : "Spectator view"}
+          </p>
+          {rosterEntry &&
+            (session.status === "ready" ||
+              session.status === "live" ||
+              session.status === "final_ballot") && (
+              <ActiveAwayControls
+                sessionId={session.id}
+                accountId={rosterEntry.account_id}
+                active={rosterEntry.active}
+              />
+            )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <PackSoundCues
+            activePackId={displayedPack?.id ?? null}
+            activePackClosed={displayedPack ? displayedPack.closed_at !== null : false}
+          />
+          <GoForceLiveRefresh sessionId={session.id} />
+        </div>
       </div>
-      <GoVoteQuotaCard data={data} />
+
+      {!rosterEntry &&
+        (session.status === "ready" ||
+          session.status === "live" ||
+          session.status === "final_ballot") && (
+          <SelfJoinBanner sessionId={session.id} canJoin={canJoinOpenSession} />
+        )}
+
+      {rosterEntry && !rosterEntry.active && (
+        <section className="go-force-card border-2 border-line bg-paper p-5">
+          <h2 className="m-0 font-display text-[1.4rem] text-blue">You are currently Away</h2>
+          <p className="m-0 mt-1 text-muted">
+            Packs can close without waiting for you. Click <strong>Return to Active</strong> above
+            whenever you&apos;re ready to jump back in.
+          </p>
+        </section>
+      )}
+
+      {rosterEntry && <GoVoteQuotaCard data={data} />}
       <RoundAdvancementCard summaries={data.roundAdvancementSummaries} />
 
-      {session.status === "ready" && (
+      {session.status === "ready" && rosterEntry && (
         <section className="go-force-card border border-line bg-paper p-5">
           <h2 className="m-0 font-display text-[1.7rem] text-blue">You are on the roster</h2>
           <p>
-            The game master will start the {session.goty_year} Go Force session shortly. No late
-            participants can join once it starts.
+            The game master will start the {session.goty_year} Go Force session shortly.
           </p>
         </section>
       )}
@@ -216,60 +381,45 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
           <p className="article-type m-0 mb-1 text-[.75rem] font-bold tracking-[.06em] text-red uppercase">
             Round {currentRound.round_number} of 3
           </p>
-          <h2 className="m-0 font-display text-[1.7rem] text-blue">Your vote screen</h2>
-          <p className="mt-2 text-muted">No-go votes are unlimited.</p>
+          <h2 className="m-0 font-display text-[1.7rem] text-blue">
+            {isSpectator ? "Live Pack Stage" : "Your Pack Voting Screen"}
+          </h2>
 
-          {currentSelection ? (
-            <div className="go-force-card mt-4 border border-line bg-paper p-5">
-              <p className="article-type m-0 mb-1 text-[.75rem] font-bold tracking-[.06em] text-red uppercase">
-                Now voting
-              </p>
-              <GameDetailsCard
-                title={currentSelection.game?.title_snapshot ?? "Selected game"}
-                developer={currentSelection.game?.developer_snapshot}
-                publisher={currentSelection.game?.publisher_snapshot}
-                genre={currentSelection.game?.genre_snapshot}
-                platforms={currentSelection.game?.platforms_snapshot}
-                releaseDate={currentSelection.game?.release_date_snapshot}
-                coverArtUrl={currentSelection.game?.cover_art_url_snapshot}
-                youtubeVideoTrailer={currentSelection.game?.youtube_video_trailer_snapshot}
+          {currentPack ? (
+            participant ? (
+              <PackVotingSection
+                key={currentPack.id}
+                sessionId={session.id}
+                pack={currentPack}
+                remainingInDeck={remainingInDeck}
+                roundLimit={goLimitForRound(currentRound.round_number, currentRound.go_limit)}
+                usedInEarlierPacks={usedInEarlierPacks}
+                initialSelectedGameIds={ownPackSelectedGameIds}
+                lockedIn={ownPackLockedIn}
               />
-              {currentSelection.voting_deadline_at && (
-                <div className="mt-3">
+            ) : (
+              <div className="mt-4 grid gap-4">
+                {currentPack.voting_deadline_at && (
                   <VotingCountdown
                     kind="round"
-                    deadlineAt={currentSelection.voting_deadline_at}
+                    deadlineAt={currentPack.voting_deadline_at}
                     sessionId={session.id}
-                    selectionId={currentSelection.id}
+                    packId={currentPack.id}
                   />
-                </div>
-              )}
-              {ownVote ? (
-                <p className="mt-3">
-                  Your vote is recorded as <VoteChoiceLabel choice={ownVote.choice} />. Watch the
-                  game master&apos;s screen for the result.
-                </p>
-              ) : (
-                <>
-                  <p className="mt-2">
-                    Your vote stays hidden from other players until the game master closes this
-                    selection.
-                  </p>
-                  <VoteForm
-                    selectionId={currentSelection.id}
-                    canGo={remainingGoVotes(currentRound.round_number, data.goVotesUsedInRound) > 0}
-                    remaining={remainingGoVotes(currentRound.round_number, data.goVotesUsedInRound)}
-                  />
-                </>
+                )}
+                <TcgPackStage pack={currentPack} remainingInDeck={remainingInDeck} />
+              </div>
+            )
+          ) : (
+            <div className="mt-4 grid gap-4">
+              <p className="m-0 border-l-4 border-blue bg-paper px-4 py-3">
+                Waiting for the game master to open the next pack.
+              </p>
+              {closingPack && (
+                <TcgPackStage pack={closingPack} remainingInDeck={remainingInDeck} />
               )}
             </div>
-          ) : (
-            <p className="mt-4 border-l-4 border-blue bg-paper px-4 py-3">
-              Waiting for the game master to draw the next game.
-            </p>
           )}
-
-          <ClosedSelectionSummary data={data} />
         </section>
       )}
 
@@ -280,7 +430,8 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
           </p>
           <h2 className="m-0 font-display text-[1.7rem] text-blue">Pick your Game of the Year</h2>
           <p className="mt-2 text-muted">
-            The final ballot contains every Round 3 finalist. You may add one optional remark.
+            The final ballot contains every Round 3 finalist. Active voters may add one optional
+            remark.
           </p>
           {session.final_ballot_deadline_at && (
             <VotingCountdown
@@ -305,20 +456,26 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
               </li>
             ))}
           </ul>
-          {ownFinalBallotVote ? (
-            <div className="border-l-4 border-success-line bg-success-bg px-4 py-3 text-success-ink">
-              <p className="m-0 font-semibold">Your ballot is submitted.</p>
-              <p className="m-0 mt-1">
-                {finalists.find(
-                  (finalist) => finalist.gameId === ownFinalBallotVote.finalist_game_id,
-                )?.title ?? "Finalist"}
-              </p>
-              {ownFinalBallotVote.remark && (
-                <p className="m-0 mt-1">Remark: {ownFinalBallotVote.remark}</p>
-              )}
-            </div>
+          {participant ? (
+            ownFinalBallotVote ? (
+              <div className="border-l-4 border-success-line bg-success-bg px-4 py-3 text-success-ink">
+                <p className="m-0 font-semibold">Your ballot is submitted.</p>
+                <p className="m-0 mt-1">
+                  {finalists.find(
+                    (finalist) => finalist.gameId === ownFinalBallotVote.finalist_game_id,
+                  )?.title ?? "Finalist"}
+                </p>
+                {ownFinalBallotVote.remark && (
+                  <p className="m-0 mt-1">Remark: {ownFinalBallotVote.remark}</p>
+                )}
+              </div>
+            ) : (
+              <BallotForm sessionId={session.id} finalists={finalists} />
+            )
           ) : (
-            <BallotForm sessionId={session.id} finalists={finalists} />
+            <p className="m-0 text-muted">
+              Watching Final Ballot as {rosterEntry ? "Away" : "Spectator"}.
+            </p>
           )}
         </section>
       )}
@@ -358,8 +515,8 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
             This session did not meet completion requirements
           </h2>
           <p>
-            The configured Round 3 Go-voter minimum or a final-ballot completion requirement was not
-            met. No GOTY result was published for this session.
+            The configured Round 3 Go-voter minimum or a final-ballot requirement was not met. No
+            GOTY result was published for this session.
           </p>
         </section>
       )}

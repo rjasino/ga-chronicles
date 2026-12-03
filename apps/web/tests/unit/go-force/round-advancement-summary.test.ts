@@ -17,6 +17,7 @@ function makeRound(
     session_id: sessionId,
     round_number,
     status,
+    pack_size: round_number === 1 ? 10 : round_number === 2 ? 5 : 2,
     go_limit: 4 - round_number,
     started_at: time,
     ended_at: status === "complete" ? time : null,
