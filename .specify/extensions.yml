@@ -3,4 +3,11 @@ installed:
 - bug
 settings:
   auto_execute_hooks: true
-hooks: {}
+hooks:
+  after_implement:
+    - extension: commit-work
+      command: awd-command-commit-work
+      enabled: true
+      optional: true
+      description: "Prepare a Conventional Commit message, PR summary, and predicted CI E2E targets for the completed implementation."
+      prompt: "Run /commit-work to review workspace changes, predict CI E2E targets, and draft a Conventional Commit message."

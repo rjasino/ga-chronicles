@@ -57,19 +57,26 @@ export async function saveGoForcePageVisibility(_state: AdminActionState, formDa
 
 export async function saveGoForceVotingSettings(_state: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const session = await getVerifiedSession();
-  if (!session || !canManageGoForce(session.roles)) return { error: "Only an admin can change Go Force voting timers." };
+  if (!session || !canManageGoForce(session.roles)) return { error: "Only an admin can change Go Force settings." };
   const parsed = goForceVotingSettingsSchema.safeParse({
+    round1PackSize: formData.get("round1PackSize") ?? 10,
+    round2PackSize: formData.get("round2PackSize") ?? 5,
+    round3PackSize: formData.get("round3PackSize") ?? 2,
+    round1GoLimit: formData.get("round1GoLimit") ?? 3,
+    round2GoLimit: formData.get("round2GoLimit") ?? 2,
+    round3GoLimit: formData.get("round3GoLimit") ?? 1,
+    defaultSelfJoinEnabled: formData.get("defaultSelfJoinEnabled") === "on" || formData.get("defaultSelfJoinEnabled") === "true",
     roundVotingSeconds: formData.get("roundVotingSeconds"),
     roundVotingTimed: formData.get("roundVotingTimed") === "on",
     finalBallotSeconds: formData.get("finalBallotSeconds"),
     finalBallotTimed: formData.get("finalBallotTimed") === "on",
     minimumRoundThreeGoVoters: formData.get("minimumRoundThreeGoVoters"),
-    wheelFallbackEnabled: formData.get("wheelFallbackEnabled") === "on",
   });
   if (!parsed.success) {
     return {
       error:
-        "Set each timer between 5 and 600 seconds and the Round 3 Go minimum between 1 and 64 players.",
+        parsed.error.issues[0]?.message ??
+        "Check pack sizes (1–100), go limits (1–20), timers (5–600s), and Round 3 Go minimum (1–64).",
     };
   }
 
@@ -77,12 +84,18 @@ export async function saveGoForceVotingSettings(_state: AdminActionState, formDa
   const { data, error } = await supabase
     .from("go_force_page_settings")
     .update({
+      round_1_pack_size: parsed.data.round1PackSize,
+      round_2_pack_size: parsed.data.round2PackSize,
+      round_3_pack_size: parsed.data.round3PackSize,
+      round_1_go_limit: parsed.data.round1GoLimit,
+      round_2_go_limit: parsed.data.round2GoLimit,
+      round_3_go_limit: parsed.data.round3GoLimit,
+      default_self_join_enabled: parsed.data.defaultSelfJoinEnabled,
       round_voting_seconds: parsed.data.roundVotingSeconds,
       round_voting_timed: parsed.data.roundVotingTimed,
       final_ballot_seconds: parsed.data.finalBallotSeconds,
       final_ballot_timed: parsed.data.finalBallotTimed,
       minimum_round_three_go_voters: parsed.data.minimumRoundThreeGoVoters,
-      wheel_fallback_enabled: parsed.data.wheelFallbackEnabled,
       updated_by: session.userId,
     })
     .eq("id", true)
@@ -91,14 +104,16 @@ export async function saveGoForceVotingSettings(_state: AdminActionState, formDa
   if (error || !data) {
     return failureResult({
       operation: "go-force.settings.voting-timers",
-      error: error ?? new Error("The voting timer update returned no settings row."),
-      message: "The Go Force voting timers could not be saved.",
+      error: error ?? new Error("The voting settings update returned no settings row."),
+      message: "The Go Force settings could not be saved.",
     });
   }
 
   revalidateAdminContent();
-  return { success: "Go Force voting timers saved." };
+  return { success: "Go Force pack, timer, and self-join defaults saved." };
 }
+
+export const updateGoForcePageSettings = saveGoForceVotingSettings;
 
 export async function saveAnnualGame(_state: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const session = await getVerifiedSession();

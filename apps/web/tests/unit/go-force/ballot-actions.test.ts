@@ -1,95 +1,100 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-const actions = vi.hoisted(() => ({
-  createClient: vi.fn(),
+const mocks = vi.hoisted(() => ({
   getVerifiedSession: vi.fn(),
-  from: vi.fn(),
-  rpc: vi.fn(),
   publishGoForceSessionUpdate: vi.fn(),
-  refresh: vi.fn(),
+  rpc: vi.fn(),
+  from: vi.fn(),
 }));
 
-vi.mock("next/cache", () => ({ refresh: actions.refresh }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: actions.createClient }));
-vi.mock("@/lib/supabase/session", () => ({ getVerifiedSession: actions.getVerifiedSession }));
+vi.mock("@/lib/supabase/session", () => ({
+  getVerifiedSession: mocks.getVerifiedSession,
+}));
 vi.mock("@/features/go-force/realtime-broadcast", () => ({
-  publishGoForceSessionUpdate: actions.publishGoForceSessionUpdate,
+  publishGoForceSessionUpdate: mocks.publishGoForceSessionUpdate,
+}));
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: vi.fn(async () => ({
+    rpc: mocks.rpc,
+    from: mocks.from,
+  })),
 }));
 
-import {
-  closeGoForceFinalBallot,
-  submitGoForceFinalBallot,
-} from "@/features/go-force/ballot-actions";
+import { closeGoForceFinalBallot, submitGoForceFinalBallot } from "@/features/go-force/ballot-actions";
 
-const sessionId = "40000000-0000-4000-8000-000000000101";
-const finalistGameId = "51000000-0000-4000-8000-000000000101";
+const sessionId = "10000000-0000-4000-8000-000000000001";
+const finalistId = "20000000-0000-4000-8000-000000000001";
+const userId = "30000000-0000-4000-8000-000000000001";
 
-function lookupQuery(data: unknown, error: unknown = null) {
-  const query: Record<string, (...args: unknown[]) => unknown> = {};
-  query.select = () => query;
-  query.eq = () => query;
-  query.maybeSingle = () => Promise.resolve({ data, error });
-  return query;
+function mockSessionLookup() {
+  mocks.from.mockReturnValue({
+    select: () => ({
+      eq: () => ({
+        maybeSingle: async () => ({ data: { id: sessionId }, error: null }),
+      }),
+    }),
+  });
 }
 
-function finalBallotForm() {
-  const formData = new FormData();
-  formData.set("sessionId", sessionId);
-  formData.set("finalistGameId", finalistGameId);
-  formData.set("remark", "A great co-op game.");
-  return formData;
-}
-
-describe("final ballot session invalidation", () => {
-  beforeEach(() => {
+describe("Go Force final ballot actions", () => {
+  afterEach(() => {
     vi.clearAllMocks();
-    actions.getVerifiedSession.mockResolvedValue({
-      userId: "10000000-0000-4000-8000-000000000001",
-      username: "localreader",
-      roles: [],
-    });
-    actions.from.mockReturnValue(lookupQuery({ id: sessionId }));
-    actions.createClient.mockResolvedValue({ from: actions.from, rpc: actions.rpc });
-    actions.rpc.mockResolvedValue({ data: { sessionId }, error: null });
   });
 
-  it("publishes the resolved session only after a successful final vote", async () => {
-    await expect(submitGoForceFinalBallot({}, finalBallotForm())).resolves.toEqual({
-      success: "Final ballot submitted.",
-    });
+  it("submits a final ballot and broadcasts update", async () => {
+    mocks.getVerifiedSession.mockResolvedValue({ userId, roles: ["reader"] });
+    mockSessionLookup();
+    mocks.rpc.mockResolvedValue({ data: { sessionId, finalistGameId: finalistId }, error: null });
 
-    expect(actions.rpc).toHaveBeenCalledWith("go_force_submit_final_ballot", {
-      target_session: sessionId,
-      target_game: finalistGameId,
-      target_remark: "A great co-op game.",
-    });
-    expect(actions.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
-    expect(actions.refresh).not.toHaveBeenCalled();
-  });
-
-  it("does not publish when the final ballot mutation fails", async () => {
-    actions.rpc.mockResolvedValue({
-      data: null,
-      error: { code: "P0001", message: "BALLOT_NOT_OPEN" },
-    });
-
-    await expect(submitGoForceFinalBallot({}, finalBallotForm())).resolves.toMatchObject({
-      error: "The final ballot is not open.",
-    });
-    expect(actions.publishGoForceSessionUpdate).not.toHaveBeenCalled();
-  });
-
-  it("publishes a completed final ballot only after the database transition succeeds", async () => {
     const formData = new FormData();
     formData.set("sessionId", sessionId);
-    actions.rpc.mockResolvedValue({
-      data: { status: "complete", completion: 100 },
-      error: null,
-    });
+    formData.set("finalistGameId", finalistId);
+    formData.set("remark", "My GOTY!");
+    const result = await submitGoForceFinalBallot({}, formData);
 
-    await expect(closeGoForceFinalBallot({}, formData)).resolves.toMatchObject({
-      success: expect.stringContaining("Vote completion: 100%"),
+    expect(result.error).toBeUndefined();
+    expect(result.success).toBe("Final ballot submitted.");
+    expect(mocks.rpc).toHaveBeenCalledWith("go_force_submit_final_ballot", {
+      target_session: sessionId,
+      target_game: finalistId,
+      target_remark: "My GOTY!",
+      target_goty_call_game_id: null,
     });
-    expect(actions.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
+    expect(mocks.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
+  });
+
+  it("submits a final ballot with an independent GOTY Call target", async () => {
+    mocks.getVerifiedSession.mockResolvedValue({ userId, roles: ["reader"] });
+    mockSessionLookup();
+    mocks.rpc.mockResolvedValue({ data: { sessionId, finalistGameId: finalistId }, error: null });
+
+    const callTargetId = "60000000-0000-4000-8000-000000000002";
+    const formData = new FormData();
+    formData.set("sessionId", sessionId);
+    formData.set("finalistGameId", finalistId);
+    formData.set("gotyCallGameId", callTargetId);
+    const result = await submitGoForceFinalBallot({}, formData);
+
+    expect(result.error).toBeUndefined();
+    expect(mocks.rpc).toHaveBeenCalledWith("go_force_submit_final_ballot", {
+      target_session: sessionId,
+      target_game: finalistId,
+      target_remark: "",
+      target_goty_call_game_id: callTargetId,
+    });
+  });
+
+  it("closes the final ballot without an 80% completion gate", async () => {
+    mocks.getVerifiedSession.mockResolvedValue({ userId, roles: ["admin"] });
+    mockSessionLookup();
+    mocks.rpc.mockResolvedValue({ data: { status: "complete", submitted: 1 }, error: null });
+
+    const formData = new FormData();
+    formData.set("sessionId", sessionId);
+    const result = await closeGoForceFinalBallot({}, formData);
+
+    expect(result.error).toBeUndefined();
+    expect(result.success).toBe("Final ballot closed. The GOTY result is ready for review.");
+    expect(mocks.publishGoForceSessionUpdate).toHaveBeenCalledWith(sessionId);
   });
 });

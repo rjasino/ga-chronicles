@@ -27,7 +27,22 @@ const messages: Record<string, string> = {
   BALLOT_NOT_OPEN: "The final ballot is not open.",
   NOT_A_FINALIST: "Choose one of the Round 3 finalists.",
   BALLOT_ALREADY_SUBMITTED: "You already submitted this ballot.",
+  NO_BALLOTS_SUBMITTED: "At least one finalist ballot must be submitted before closing.",
   REMARK_TOO_LONG: "Keep remarks at 500 characters or fewer.",
+  PACK_NOT_FOUND: "That pack could not be found.",
+  PACK_ALREADY_OPEN: "Close the current pack before opening another.",
+  PACK_NOT_OPEN: "This pack is not currently open for voting.",
+  PACK_ALREADY_CLOSED: "Voting for this pack has already closed.",
+  PACK_TIMER_EXPIRED: "The timer for this pack has expired.",
+  NOT_ACTIVE_PARTICIPANT: "Switch back to Active to vote on this pack.",
+  INVALID_PACK_SELECTION: "Choose valid games from the open pack.",
+  GO_LIMIT_EXCEEDED: "You do not have enough go votes remaining in this round.",
+  SELF_JOIN_DISABLED: "Open self-join is currently closed for this session.",
+  SESSION_NOT_JOINABLE: "This session is no longer accepting new participants.",
+  PARTICIPANT_NOT_FOUND: "That participant is not on this session's roster.",
+  GOTY_CALL_ALREADY_USED: "You have already used your GOTY Call for this session.",
+  GOTY_CALL_REQUIRES_GO_VOTE: "You can only attach a GOTY Call to a card you are voting Go on.",
+  GOTY_CALL_INVALID_TARGET: "Choose a valid game from this pack or finalist list for your GOTY Call.",
 };
 
 export function goForceErrorMessage(

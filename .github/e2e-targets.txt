@@ -1,0 +1,5 @@
+# Optional manual override for PR E2E targets (relative to apps/web/).
+# When empty, .github/scripts/select-e2e-targets.mjs automatically selects
+# relevant specs from the PR git diff (and skips E2E for docs/specs-only PRs).
+# Example:
+# tests/e2e/go-force-live-player.spec.ts

@@ -136,6 +136,22 @@ skills:
         },
         ...
       ]
+  - name: commit-message-prep
+    description:
+      Generates a Conventional Commit message and PR summary for a completed spec implementation or bug fix. Use when the user or agent needs a commit message, wants to review staged/unstaged changes before committing, or has
+      just finished /speckit-implement or /speckit-bug-fix.
+    instructions: |
+      Inspect the current workspace changes and active SpecKit context to prepare a clean commit message:                                                                                                                                    
+      1. Run `git status --short` and `git diff --name-only` (and `git diff --cached --name-only` if files are already staged) to list all modified, added, and deleted files.                                                               
+      2. Check `.specify/feature.json` (if present) to locate the active feature directory under `specs/` and read `spec.md` (for feature implementations) or any bug assessment/fix report (for bug fixes).                                 
+      3. Preview which Playwright E2E specs CI will run for these changes by checking `.github/e2e-targets.txt` and running `EVENT_NAME=pull_request CHANGED_FILES="..." node .github/scripts/select-e2e-targets.mjs` (do not modify         
+      `.github/e2e-targets.txt` unless the user explicitly asks to override auto-detection).                                                                                                                                                 
+      4. Draft a Conventional Commit message:                                                                                                                                                                                                
+          - Subject line (<= 72 chars): `feat(<scope>): <summary>` for spec implementations, `fix(<scope>): <summary>` for bug fixes, or `chore(<scope>): <summary>` for workflow/tooling updates.                                            
+          - Body: concise bullet points covering what changed, the spec/bug reference (e.g., `Spec: 018-goty-call-mechanic`), verified checks (typecheck, lint, unit/db tests), and the targeted E2E plan.                                    
+      5. Safety rules:                                                                                                                                                                                                                       
+          - Never include `.env*`, credentials, or unrelated scratch files in suggested staging commands.                                                                                                                                     
+          - Present the file list and proposed commit message for user confirmation before running `git commit`, and never run `git push` unless explicitly asked.
 
 # Commands to create as canonical Markdown files under .agents/commands, then sync.
 # The built-in /memory command is scaffolded separately; do not name a custom command "memory".
@@ -146,3 +162,10 @@ commands:
       Check if the required csv file is available in the docs folder, if not, ask the user to provide it.
       Invoke the `game-analyzer` agent to analyze the games in the csv file and generate a brief summary.
       Use the brief summary to invoke the `metadata-generator` agent to generate metadata for each game.
+  - name: commit-work
+    description: Prepares and optionally creates a Conventional Commit for a completed spec implementation or bug fix. Use when the user invokes /commit-work or asks to commit completed feature or bug-fix work.
+    instructions: |
+      Load and follow the `commit-message-prep` skill.                                                                                                                                                                                       
+      1. If `$ARGUMENTS` specifies a scope, commit type (`feat` or `fix`), or `--commit` flag, respect it; otherwise infer `feat` vs `fix` from `.specify/feature.json` and the current git diff.                                            
+      2. Present the changed files, the predicted PR E2E target list, and the proposed commit message.                                                                                                                                       
+      3. Only run `git add` / `git commit` after the user confirms (or if `--commit` was explicitly passed and no sensitive files like `.env*` are present).

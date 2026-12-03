@@ -1,7 +1,7 @@
 {
   "format": "awd-builder-routing-eval-results",
   "version": 1,
-  "run_at": "2026-11-29T09:54:20Z",
+  "run_at": "2026-12-03T14:00:30Z",
   "workflow": "ga-chronicles-go-force",
   "tool": "antigravity",
   "harnesses": [
@@ -25,28 +25,42 @@
       "id": "game-analyzer",
       "description": "Analyzes a list of games based on user criteria. Use whenever the user or an agent asks to analyze, filter, or clean a game list based in a CSV file, or prepare a curated game list for metadata generation.",
       "path": ".awd-builder/canonical/agents/game-analyzer.md",
-      "sha256": "d0eb780e81a080a9e45869086332f8bf4057088713aa41a3c2718c4b8ce1341c"
+      "sha256": "5519501921325d1b2614b01de0b7f11c880185e91af92507b5809cd775a95f53"
     },
     {
       "kind": "agent",
       "id": "metadata-generator",
       "description": "Generates structured metadata for games based on an analysis summary and cleaned CSV list. Use whenever the user or an agent asks to generate, extract, or compile game metadata—especially after an analysis summary and cleaned CSV have been prepared in docs/metadata/.",
       "path": ".awd-builder/canonical/agents/metadata-generator.md",
-      "sha256": "a6eb24cf1d7e352a95ddea57d72bf984c8669f6e06100dfb359715c9c300a337"
+      "sha256": "d60b1a4e4b7a86c8937ddebf705f35fbe9631efacc1d56ff223cb466d6a4ba3a"
+    },
+    {
+      "kind": "skill",
+      "id": "commit-message-prep",
+      "description": "Generates a Conventional Commit message and PR summary for a completed spec implementation or bug fix. Use when the user or agent needs a commit message, wants to review staged/unstaged changes before committing, or has just finished /speckit-implement or /speckit-bug-fix.",
+      "path": ".awd-builder/canonical/skills/commit-message-prep/SKILL.md",
+      "sha256": "3059f1360cb935af67e937416047a44121a083f1f9c1245d4b5ab95f013f9d54"
     },
     {
       "kind": "skill",
       "id": "game-analyze",
       "description": "Analyzes a game based on user criteria. Use when the agent needs to analyze a game and provide a brief summary.",
       "path": ".awd-builder/canonical/skills/game-analyze/SKILL.md",
-      "sha256": "169f9957d6fae7e279ce72694fd4a9657637772e3aeaf487dfda683df5eba935"
+      "sha256": "f63654a54e2c570eee8c7fbf8523acd1443595f900d01f74477bb28e1cefad13"
     },
     {
       "kind": "skill",
       "id": "metadata-extraction",
       "description": "Extracts metadata for a game based on the analysis summary. Use when the agent needs to generate metadata for a game based on the analysis summary, run the metadata extraction Python script against a cleaned game CSV, or compile structured game metadata JSON.",
       "path": ".awd-builder/canonical/skills/metadata-extraction/SKILL.md",
-      "sha256": "5cc9bb6b888e7064e4cc950193869b37819868a0cb6b0c33c8679ea19b200a9b"
+      "sha256": "912af2b032c9a1f1986b5ec78f29c4387c176d2f8477ceb368a027197082be19"
+    },
+    {
+      "kind": "command",
+      "id": "commit-work",
+      "description": "Prepares and optionally creates a Conventional Commit for a completed spec implementation or bug fix. Use when the user invokes /commit-work or asks to commit completed feature or bug-fix work.",
+      "path": ".awd-builder/canonical/commands/commit-work.md",
+      "sha256": "4b78553301abacae7fdb6993c007441cdeef966acc676440409e6e3e22089a54"
     },
     {
       "kind": "command",
@@ -60,14 +74,14 @@
       "id": "process-game",
       "description": "Processes a game based on the analysis summary and generates metadata. Use when the agent needs to process a game and generate metadata for it.",
       "path": ".awd-builder/canonical/commands/process-game.md",
-      "sha256": "2f4bd00389bb4d1c3e7db470e692473ea9af591476d4818d3d62c0103007f27a"
+      "sha256": "5cc00c4a6f31d5ca81ba866d9002ff52461cc2c5b277cfe47a5fd955a0ea5c29"
     }
   ],
   "evals_file": "evals/routing.yaml",
-  "evals_sha256": "48b072a58c8205a747b6876eb925ced0d3556c9a61ae40dd69d969fee334f5c1",
+  "evals_sha256": "7bbbbdd017e6696908f01c7eb908ecbbcf1425fe664f0bacc93b23c891bc117a",
   "summary": {
-    "total": 37,
-    "passed": 37,
+    "total": 41,
+    "passed": 41,
     "failed": 0
   },
   "results": [
@@ -309,6 +323,46 @@
       "passed": true,
       "returncode": 0,
       "stdout": "ROUTE: command/process-game\n",
+      "stderr": ""
+    },
+    {
+      "id": "commit-message-prep-direct-1",
+      "prompt": "Can you generate a Conventional Commit message and PR summary for our current staged and unstaged changes?",
+      "expected": "skill/commit-message-prep",
+      "actual": "skill/commit-message-prep",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/commit-message-prep\n",
+      "stderr": ""
+    },
+    {
+      "id": "commit-message-prep-direct-2",
+      "prompt": "We just finished /speckit-implement—review our git diff, check which E2E specs CI will run, and draft a commit message before we commit.",
+      "expected": "skill/commit-message-prep",
+      "actual": "skill/commit-message-prep",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: skill/commit-message-prep\n",
+      "stderr": ""
+    },
+    {
+      "id": "commit-work-direct-1",
+      "prompt": "/commit-work",
+      "expected": "command/commit-work",
+      "actual": "command/commit-work",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: command/commit-work\n",
+      "stderr": ""
+    },
+    {
+      "id": "commit-work-direct-2",
+      "prompt": "/commit-work feat go-force",
+      "expected": "command/commit-work",
+      "actual": "command/commit-work",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "ROUTE: command/commit-work\n",
       "stderr": ""
     },
     {

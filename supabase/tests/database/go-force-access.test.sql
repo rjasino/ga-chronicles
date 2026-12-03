@@ -10,7 +10,7 @@ select has_function('public', 'go_force_commit_selection', array['uuid', 'uuid']
 select hasnt_function('public', 'go_force_draw_selection', array['uuid'], 'random selection function is removed');
 select has_function('public', 'go_force_submit_game_vote', array['uuid', 'text'], 'game vote function exists');
 select has_function('public', 'go_force_close_selection', array['uuid'], 'selection close function exists');
-select has_function('public', 'go_force_submit_final_ballot', array['uuid', 'uuid', 'text'], 'final ballot function exists');
+select has_function('public', 'go_force_submit_final_ballot', array['uuid', 'uuid', 'text', 'uuid'], 'final ballot function exists');
 select has_function('public', 'go_force_close_final_ballot', array['uuid'], 'final ballot close function exists');
 
 -- Deterministic session fixtures: reader and contributor are on the roster.
@@ -86,8 +86,8 @@ select throws_ok(
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000003', true);
 select is(
   (select count(*)::integer from public.go_force_sessions where id = '40000000-0000-4000-8000-000000000001'),
-  0,
-  'accounts outside the roster cannot read the session'
+  1,
+  'authenticated users outside the roster can view live sessions as spectators'
 );
 
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
@@ -140,7 +140,7 @@ select is(
 
 reset role;
 select is(
-  (select count(*)::integer from pg_policies where schemaname = 'realtime' and policyname = 'go force session members join private channel'),
+  (select count(*)::integer from pg_policies where schemaname = 'realtime' and policyname = 'authenticated users join go force session channel'),
   1,
   'private Realtime channel policy exists'
 );

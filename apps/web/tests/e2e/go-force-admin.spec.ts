@@ -69,21 +69,21 @@ test("admins control Go Force visibility and maintain the annual list without re
     await expect(page.getByText("The Go Force page is visible.")).toBeVisible();
   }
   await expect(visibility).toBeChecked();
-  const roundTimer = page.getByLabel("Round vote duration (seconds)");
+  const roundTimer = page.getByLabel("Pack vote duration (seconds)");
   const finalTimer = page.getByLabel("Final ballot duration (seconds)");
-  await expect(roundTimer).toHaveValue("10");
-  await expect(finalTimer).toHaveValue("10");
+  await expect(roundTimer).toHaveValue("60");
+  await expect(finalTimer).toHaveValue("60");
   await roundTimer.fill("25");
   await finalTimer.fill("35");
-  await page.getByRole("button", { name: "Save voting timers" }).click();
-  await expect(page.getByText("Go Force voting timers saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Save pack & voting defaults" }).click();
+  await expect(page.getByText("Go Force pack, timer, and self-join defaults saved.")).toBeVisible();
   await page.goto("/admin/go-force");
-  await expect(page.getByLabel("Round vote duration (seconds)")).toHaveValue("25");
+  await expect(page.getByLabel("Pack vote duration (seconds)")).toHaveValue("25");
   await expect(page.getByLabel("Final ballot duration (seconds)")).toHaveValue("35");
-  await page.getByLabel("Round vote duration (seconds)").fill("10");
-  await page.getByLabel("Final ballot duration (seconds)").fill("10");
-  await page.getByRole("button", { name: "Save voting timers" }).click();
-  await expect(page.getByText("Go Force voting timers saved.")).toBeVisible();
+  await page.getByLabel("Pack vote duration (seconds)").fill("60");
+  await page.getByLabel("Final ballot duration (seconds)").fill("60");
+  await page.getByRole("button", { name: "Save pack & voting defaults" }).click();
+  await expect(page.getByText("Go Force pack, timer, and self-join defaults saved.")).toBeVisible();
 
   await visibility.uncheck();
   await page.getByRole("button", { name: "Save visibility" }).click();

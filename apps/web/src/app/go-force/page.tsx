@@ -19,12 +19,12 @@ export default async function GoForcePage() {
   const year = await getLatestGotyYear();
   const [games, results] = await Promise.all([listEligibleAnnualGames(year), listPublishedResults(5)]);
 
-  let activeSession: { id: string; status: string; game_master_id: string } | null = null;
+  let activeSession: { id: string; status: string; game_master_id: string; self_join_enabled: boolean } | null = null;
   if (session) {
     const supabase = await createClient();
     const { data } = await supabase
       .from("go_force_sessions")
-      .select("id,status,game_master_id")
+      .select("id,status,game_master_id,self_join_enabled")
       .in("status", ["ready", "live", "final_ballot"])
       .order("created_at", { ascending: false })
       .limit(1)
@@ -41,13 +41,24 @@ export default async function GoForcePage() {
         <p className="article-type m-0 mb-2 text-[.78rem] font-bold tracking-[.06em] text-red uppercase">#fortheloveofgaming</p>
         <h1 className="m-0 font-display text-[clamp(2.8rem,7vw,5rem)] leading-[1] tracking-[-.05em] text-blue">Go Force</h1>
         <p className="mt-4 max-w-[720px] text-[1.1rem] text-muted">
-          Game Ako&apos;s live Game of the Year selection. A fixed roster plays three rounds of go or no-go votes before the final ballot decides the year&apos;s winner.
+          Game Ako&apos;s live Game of the Year selection. Players open TCG booster packs across three rounds of go or pass votes before the final ballot decides the year&apos;s winner.
         </p>
         <div className="form-actions mt-5">
           {activeSession ? (
-            <ButtonLink purpose="primary" href={facilitatorHref}>
-              {activeSession.game_master_id === session?.userId || session?.roles.includes("admin") ? "Open facilitator screen" : "Open your session"}
-            </ButtonLink>
+            <>
+              <ButtonLink purpose="primary" href={facilitatorHref}>
+                {activeSession.game_master_id === session?.userId || session?.roles.includes("admin")
+                  ? "Open facilitator screen"
+                  : activeSession.self_join_enabled
+                    ? "Join or watch live session"
+                    : "Watch live session"}
+              </ButtonLink>
+              {(activeSession.game_master_id === session?.userId || session?.roles.includes("admin")) && (
+                <ButtonLink purpose="secondary" href={`/go-force/session/${activeSession.id}`}>
+                  Open player / spectator view
+                </ButtonLink>
+              )}
+            </>
           ) : session ? (
             <p className="m-0 border-l-4 border-line bg-paper px-4 py-2 text-muted">You are signed in. The game master will share the session link when the show begins.</p>
           ) : (

@@ -1,6 +1,9 @@
 ---
 name: "metadata-generator"
 description: "Generates structured metadata for games based on an analysis summary and cleaned CSV list. Use whenever the user or an agent asks to generate, extract, or compile game metadata—especially after an analysis summary and cleaned CSV have been prepared in docs/metadata/."
+subagent: true
+tools: ["view_file", "read_file", "write_file", "grep_search", "run_command"]
+skills: ["skills/metadata-extraction"]
 ---
 # Metadata Generator
 

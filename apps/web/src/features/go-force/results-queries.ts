@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSessionView, finalistsForView } from "@/features/go-force/session-queries";
-import type { PublicResultsView } from "@/features/go-force/types";
+import type { GotyCallHistoryEntry, PublicResultsView } from "@/features/go-force/types";
 
 export async function getPublishedResults(sessionId: string): Promise<PublicResultsView | null> {
   const view = await getSessionView(sessionId);
@@ -15,12 +15,46 @@ export async function getPublishedResults(sessionId: string): Promise<PublicResu
   const roundThreeSelections = roundThree
     ? view.selections.filter((selection) => selection.round_id === roundThree.id)
     : [];
+  const roundsWithPacks = [...view.rounds]
+    .sort((a, b) => a.round_number - b.round_number)
+    .map((round) => ({
+      round,
+      packs: view.packs
+        .filter((pack) => pack.round_id === round.id)
+        .sort((a, b) => a.pack_number - b.pack_number),
+    }));
+
+  const packNumberById = new Map(view.packs.map((p) => [p.id, p.pack_number]));
+  const gotyCallHistory: GotyCallHistoryEntry[] = [
+    ...Object.values(view.packCallRevealsByPackId ?? {}).flat(),
+    ...(view.finalBallotCallReveals ?? []),
+  ]
+    .map((reveal) => ({
+      ...reveal,
+      packNumber: reveal.packId ? (packNumberById.get(reveal.packId) ?? null) : null,
+    }))
+    .sort((a, b) => {
+      if (a.isFinalBallot !== b.isFinalBallot) return a.isFinalBallot ? 1 : -1;
+      if ((a.roundNumber ?? 0) !== (b.roundNumber ?? 0)) {
+        return (a.roundNumber ?? 0) - (b.roundNumber ?? 0);
+      }
+      return (a.packNumber ?? 0) - (b.packNumber ?? 0);
+    });
+
+  const ordinaryVoteTotals = view.result.ordinary_vote_totals ?? {};
+  const endorsementTotals = view.result.endorsement_totals ?? {};
+  const finalVoteTotals = view.result.final_vote_totals ?? {};
 
   return {
     ...view,
     finalists,
     winners,
     roundThreeSelections,
+    roundsWithPacks,
+    ordinaryVoteTotals,
+    endorsementTotals,
+    finalVoteTotals,
+    gotyCallHistory,
   };
 }
 

@@ -169,9 +169,9 @@ select lives_ok(
 
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
 select is(
-  public.go_force_close_final_ballot('40000000-0000-4000-8000-000000000099')->>'status',
+  (select status from public.go_force_sessions where id = '40000000-0000-4000-8000-000000000099'),
   'complete',
-  'closing the final ballot completes a fully submitted session'
+  'submitting the final ballot for all active players auto-closes and completes the session'
 );
 select is(
   (select vote_completion_percentage from public.go_force_sessions where id = '40000000-0000-4000-8000-000000000099'),

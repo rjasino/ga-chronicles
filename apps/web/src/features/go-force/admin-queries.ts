@@ -22,29 +22,36 @@ async function fetchAllPages<T>(
   }
 }
 
+const SETTINGS_COLUMNS =
+  "id,page_visible,round_1_pack_size,round_2_pack_size,round_3_pack_size,round_1_go_limit,round_2_go_limit,round_3_go_limit,default_self_join_enabled,round_voting_seconds,round_voting_timed,final_ballot_seconds,final_ballot_timed,minimum_round_three_go_voters,updated_by,updated_at";
+
+const DEFAULT_SETTINGS: GoForcePageSettings = {
+  id: true,
+  page_visible: false,
+  round_1_pack_size: 10,
+  round_2_pack_size: 5,
+  round_3_pack_size: 2,
+  round_1_go_limit: 3,
+  round_2_go_limit: 2,
+  round_3_go_limit: 1,
+  default_self_join_enabled: true,
+  round_voting_seconds: 60,
+  round_voting_timed: false,
+  final_ballot_seconds: 60,
+  final_ballot_timed: false,
+  minimum_round_three_go_voters: 1,
+  updated_by: null,
+  updated_at: new Date(0).toISOString(),
+};
+
 export async function getGoForcePageSettings(): Promise<GoForcePageSettings> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("go_force_page_settings")
-    .select(
-      "id,page_visible,round_voting_seconds,round_voting_timed,final_ballot_seconds,final_ballot_timed,minimum_round_three_go_voters,wheel_fallback_enabled,updated_by,updated_at",
-    )
+    .select(SETTINGS_COLUMNS)
     .eq("id", true)
     .maybeSingle();
-  return (
-    data ?? {
-      id: true,
-      page_visible: false,
-      round_voting_seconds: 10,
-      round_voting_timed: true,
-      final_ballot_seconds: 10,
-      final_ballot_timed: true,
-      minimum_round_three_go_voters: 2,
-      wheel_fallback_enabled: false,
-      updated_by: null,
-      updated_at: new Date(0).toISOString(),
-    }
-  );
+  return (data as GoForcePageSettings | null) ?? DEFAULT_SETTINGS;
 }
 
 export async function listEligibleAnnualGames(year: number): Promise<AnnualGame[]> {
@@ -89,9 +96,7 @@ export async function getGoForceAdminData(): Promise<GoForceAdminData> {
     await Promise.all([
       supabase
         .from("go_force_page_settings")
-        .select(
-          "id,page_visible,round_voting_seconds,round_voting_timed,final_ballot_seconds,final_ballot_timed,minimum_round_three_go_voters,wheel_fallback_enabled,updated_by,updated_at",
-        )
+        .select(SETTINGS_COLUMNS)
         .eq("id", true)
         .maybeSingle(),
       fetchAllPages<AnnualGame>(
@@ -157,20 +162,7 @@ export async function getGoForceAdminData(): Promise<GoForceAdminData> {
   }, {});
 
   return {
-    settings:
-      settings ??
-      {
-        id: true,
-        page_visible: false,
-        round_voting_seconds: 10,
-        round_voting_timed: true,
-        final_ballot_seconds: 10,
-        final_ballot_timed: true,
-        minimum_round_three_go_voters: 2,
-        wheel_fallback_enabled: false,
-        updated_by: null,
-        updated_at: new Date(0).toISOString(),
-      },
+    settings: (settings as GoForcePageSettings | null) ?? DEFAULT_SETTINGS,
     games: allGames,
     accounts,
     sessions: sessionRows.map((session) => ({

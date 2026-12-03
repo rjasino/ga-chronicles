@@ -15,6 +15,7 @@ import {
   getPlayerSessionView,
   getSessionView,
 } from "@/features/go-force/session-queries";
+import { getPublishedResults } from "@/features/go-force/results-queries";
 
 function queryClient(rowsByTable: Record<string, unknown>, rpc = mocks.rpc) {
   const from = vi.fn((table: string) => {
@@ -399,5 +400,47 @@ describe("authorized session aggregates", () => {
       releaseDate: "2026-11-19",
       youtubeVideoTrailer: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     });
+  });
+
+  it("preserves GOTY Call resolution timestamps in published results", async () => {
+    const fixture = queryFixture({ sessionStatus: "complete", selectionClosed: true });
+    const gameId = fixture.game.id;
+    const resolvedAt = "2026-11-24T12:05:00.000Z";
+    mocks.createClient.mockResolvedValue(
+      queryClient({
+        ...fixture.rowsByTable,
+        go_force_goty_calls: [
+          {
+            id: "goty-call-1",
+            session_id: fixture.ids.sessionId,
+            round_number: null,
+            pack_id: null,
+            is_final_ballot: true,
+            caller_account_id: fixture.participants[0].account_id,
+            session_game_id: gameId,
+            outcome: "succeeded",
+            created_at: resolvedAt,
+            updated_at: resolvedAt,
+            resolved_at: resolvedAt,
+          },
+        ],
+        go_force_results: [
+          {
+            id: "result-1",
+            session_id: fixture.ids.sessionId,
+            winner_game_ids: [gameId],
+            final_vote_totals: { [gameId]: 1 },
+            results_visible: true,
+            published_at: resolvedAt,
+            created_at: resolvedAt,
+            updated_at: resolvedAt,
+          },
+        ],
+      }),
+    );
+
+    const results = await getPublishedResults(fixture.ids.sessionId);
+
+    expect(results?.gotyCallHistory?.[0]?.resolvedAt).toBe(resolvedAt);
   });
 });

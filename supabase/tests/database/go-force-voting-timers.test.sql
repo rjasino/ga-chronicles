@@ -67,13 +67,13 @@ values ('40000000-0000-4000-8000-000000000091', 2031, '10000000-0000-4000-8000-0
 insert into public.go_force_session_participants (session_id, account_id, display_name_snapshot, roster_order)
 values ('40000000-0000-4000-8000-000000000091', '10000000-0000-4000-8000-000000000001', 'Local Reader', 1);
 
-select is((select round_voting_seconds from public.go_force_page_settings where id = true), 10, 'round vote timer defaults to ten seconds');
-select is((select round_voting_timed from public.go_force_page_settings where id = true), true, 'round voting timers are enabled by default');
-select is((select final_ballot_seconds from public.go_force_page_settings where id = true), 10, 'final ballot timer defaults to ten seconds');
-select is((select final_ballot_timed from public.go_force_page_settings where id = true), true, 'final ballot timers are enabled by default');
-select is((select minimum_round_three_go_voters from public.go_force_page_settings where id = true), 2, 'the minimum Round 3 Go-voter quorum defaults to two');
+select is((select round_voting_seconds from public.go_force_page_settings where id = true), 60, 'round vote timer defaults to sixty seconds');
+select is((select round_voting_timed from public.go_force_page_settings where id = true), false, 'round voting timers are disabled by default');
+select is((select final_ballot_seconds from public.go_force_page_settings where id = true), 60, 'final ballot timer defaults to sixty seconds');
+select is((select final_ballot_timed from public.go_force_page_settings where id = true), false, 'final ballot timers are disabled by default');
+select is((select minimum_round_three_go_voters from public.go_force_page_settings where id = true), 1, 'the minimum Round 3 Go-voter quorum defaults to one');
 update public.go_force_page_settings
-set round_voting_seconds = 30, final_ballot_seconds = 45
+set round_voting_timed = true, round_voting_seconds = 30, final_ballot_timed = true, final_ballot_seconds = 45
 where id = true;
 
 set local role authenticated;
@@ -217,14 +217,16 @@ select throws_ok(
   'BALLOT_NOT_OPEN',
   'the database rejects a final ballot after its deadline'
 );
-select lives_ok(
+select throws_ok(
   $$select public.go_force_expire_final_ballot('40000000-0000-4000-8000-000000000092')$$,
-  'a rostered participant can close an expired final ballot'
+  'P0001',
+  'NO_BALLOTS_SUBMITTED',
+  'expiring a final ballot with zero submitted votes rejects with NO_BALLOTS_SUBMITTED'
 );
 select is(
   (select status from public.go_force_sessions where id = '40000000-0000-4000-8000-000000000092'),
-  'incomplete_vote_threshold',
-  'timeout closure preserves the existing incomplete-session rules'
+  'final_ballot',
+  'a zero-ballot timeout leaves the session in final_ballot rather than publishing'
 );
 
 reset role;
@@ -289,9 +291,11 @@ select throws_ok(
   'a participant cannot expire the final ballot in manual mode'
 );
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
-select lives_ok(
+select throws_ok(
   $$select public.go_force_close_final_ballot('40000000-0000-4000-8000-000000000094')$$,
-  'the facilitator can manually close a final ballot'
+  'P0001',
+  'NO_BALLOTS_SUBMITTED',
+  'the facilitator cannot close a final ballot with zero submitted ballots'
 );
 
 select * from finish();

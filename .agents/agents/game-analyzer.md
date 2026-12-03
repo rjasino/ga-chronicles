@@ -1,6 +1,9 @@
 ---
 name: "game-analyzer"
 description: "Analyzes a list of games based on user criteria. Use whenever the user or an agent asks to analyze, filter, or clean a game list based in a CSV file, or prepare a curated game list for metadata generation."
+subagent: true
+tools: ["view_file", "read_file", "write_file", "grep_search", "run_command"]
+skills: ["skills/game-analyze"]
 ---
 # Game Analyzer
 

@@ -57,8 +57,8 @@ $$;
 
 select is(
   (select minimum_round_three_go_voters from public.go_force_page_settings where id = true),
-  2,
-  'the default Round 3 Go-voter quorum is two'
+  1,
+  'the default Round 3 Go-voter quorum is one'
 );
 update public.go_force_page_settings set minimum_round_three_go_voters = 3 where id = true;
 select is(
@@ -143,8 +143,8 @@ select is(
 select is(
   (select vote_completion_percentage from public.go_force_sessions
    where id = '40000000-0000-4000-8000-000000000101'),
-  83.33::numeric,
-  'the existing final-ballot completion percentage remains in effect'
+  100.00::numeric,
+  'final ballot completion reflects active participants who submitted'
 );
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
 select is(

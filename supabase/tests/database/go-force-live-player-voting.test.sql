@@ -319,17 +319,15 @@ select lives_ok(
   'the late final-ballot participant can vote without a Round 3 game vote'
 );
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000003', true);
-insert into pg_temp.final_close_result
-select public.go_force_close_final_ballot('40000000-0000-4000-8000-000000000102');
 select is(
-  (select payload->>'status' from pg_temp.final_close_result),
+  (select status from public.go_force_sessions where id = '40000000-0000-4000-8000-000000000102'),
   'complete',
-  'late final-ballot participation preserves session completion'
+  'final ballot auto-closes when all active participants submit'
 );
 select is(
-  (select payload->>'expected' from pg_temp.final_close_result),
-  '11',
-  'completion expects only eight eligible game votes and three final ballots'
+  (select cardinality(winner_game_ids) from public.go_force_results where session_id = '40000000-0000-4000-8000-000000000102'),
+  1,
+  'the completed session records one GOTY winner'
 );
 select is(
   (select vote_completion_percentage from public.go_force_sessions

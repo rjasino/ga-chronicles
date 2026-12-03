@@ -39,6 +39,7 @@ export async function submitGoForceFinalBallot(
     target_session: sessionId,
     target_game: parsed.data.finalistGameId,
     target_remark: parsed.data.remark,
+    target_goty_call_game_id: parsed.data.gotyCallGameId ?? null,
   });
   if (error) {
     return withKnownGoForceFailure(
@@ -94,11 +95,11 @@ export async function closeGoForceFinalBallot(
   await publishGoForceSessionUpdate(resolvedSessionId);
   if (data?.status === "complete") {
     return {
-      success: `Final ballot closed. Vote completion: ${data.completion}%. The GOTY result is ready for review.`,
+      success: "Final ballot closed. The GOTY result is ready for review.",
     };
   }
   return {
-    success: `Final ballot closed at ${data?.completion ?? 0}% vote completion. This session does not meet the completion requirements, so no GOTY result was published.`,
+    success: "Final ballot closed. No GOTY result could be published.",
   };
 }
 

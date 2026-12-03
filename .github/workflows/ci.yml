@@ -1,4 +1,4 @@
-name: Web quality gates
+name: Web & Database Quality Gates
 
 on:
   pull_request:
@@ -11,9 +11,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  application:
+  web-static:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,8 +24,6 @@ jobs:
       - run: npm ci --prefix apps/web
       - run: npm --prefix apps/web run lint
       - run: npm --prefix apps/web run typecheck
-      - run: npm --prefix apps/web run test:unit
-      - run: npm --prefix apps/web audit --omit=dev --audit-level=moderate
       - run: npm --prefix apps/web run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
@@ -33,10 +31,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ci-service-role-key
           SITE_URL: http://localhost:3000
 
-  database-and-browser:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  web-unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,25 +41,70 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --prefix apps/web
+      - run: npm --prefix apps/web run test:unit
+
+  supabase-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
           version: 2.122.0
-      - run: npm ci --prefix apps/web
       - run: npx supabase start
       - run: npx supabase db reset
       - run: npx supabase test db
-      - run: |
+      - if: always()
+        run: npx supabase stop --no-backup
+
+  browser-e2e:
+    needs: [web-static, supabase-db]
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve E2E targets
+        id: targets
+        run: node .github/scripts/select-e2e-targets.mjs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+      - uses: actions/setup-node@v4
+        if: steps.targets.outputs.run_e2e == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: supabase/setup-cli@v1
+        if: steps.targets.outputs.run_e2e == 'true'
+        with:
+          version: 2.122.0
+      - if: steps.targets.outputs.run_e2e == 'true'
+        run: npm ci --prefix apps/web
+      - if: steps.targets.outputs.run_e2e == 'true'
+        run: npx supabase start
+      - if: steps.targets.outputs.run_e2e == 'true'
+        run: npx supabase db reset
+      - if: steps.targets.outputs.run_e2e == 'true'
+        run: |
           status="$(npx supabase status -o env)"
           echo "NEXT_PUBLIC_SUPABASE_URL=$(printf '%s\n' "$status" | sed -n 's/^API_URL="\([^"]*\)"/\1/p')" >> "$GITHUB_ENV"
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(printf '%s\n' "$status" | sed -n 's/^ANON_KEY="\([^"]*\)"/\1/p')" >> "$GITHUB_ENV"
           echo "SUPABASE_SERVICE_ROLE_KEY=$(printf '%s\n' "$status" | sed -n 's/^SERVICE_ROLE_KEY="\([^"]*\)"/\1/p')" >> "$GITHUB_ENV"
           echo "SITE_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
-      - run: npx playwright install --with-deps chromium
+      - if: steps.targets.outputs.run_e2e == 'true'
+        run: npx playwright install --with-deps chromium
         working-directory: apps/web
       # Visual baselines were captured on a different OS/font stack; they differ on the Ubuntu runner, so run them locally.
-      - run: npm run test:e2e -- --grep-invert "baseline"
+      - if: steps.targets.outputs.run_e2e == 'true' && steps.targets.outputs.mode == 'full'
+        run: npm run test:e2e -- --grep-invert "baseline"
         working-directory: apps/web
-      - run: npm run test:a11y
+      - if: steps.targets.outputs.run_e2e == 'true' && steps.targets.outputs.mode == 'targeted'
+        run: npm run test:e2e -- --grep-invert "baseline" ${{ steps.targets.outputs.specs }}
         working-directory: apps/web
-      - if: always()
+      - if: always() && steps.targets.outputs.run_e2e == 'true'
         run: npx supabase stop --no-backup

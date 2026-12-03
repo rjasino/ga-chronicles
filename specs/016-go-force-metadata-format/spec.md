@@ -4,11 +4,13 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Completed**: 2026-12-01
+
+**Status**: Done
 
 **Input**: User description: "adjust the screen with the new metadata format for the ingestion of games in go force. Current format contains title, gotyYear, genre, platforms, release_date, developer, publisher, eligibilityState, displayOrder, cover_art, and youtube_video_trailer. During GOTY voting, show cover art on the left and a YouTube link that opens in a new window."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Ingest games in the current metadata format (Priority: P1)
 
@@ -68,7 +70,7 @@ During a live Go Force session and when reviewing its results, players and the g
 - Two records have the same title in the same GOTY year, including differences only in capitalization or surrounding whitespace; only one may be ingested and the duplicate is reported.
 - An annual list changes after a live Go Force session starts; the active session continues using its existing game list.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -90,13 +92,13 @@ During a live Go Force session and when reviewing its results, players and the g
 - **FR-016**: Missing optional session metadata MUST be omitted or shown with the established fallback treatment without preventing a session or results view from loading.
 - **FR-017**: The player open-voting screen MUST display available platforms and release date from the session game's captured metadata.
 
-### Key Entities *(include if feature involves data)*
+### Key Entities _(include if feature involves data)_
 
 - **Go Force Game Record**: One annual game entry with title, GOTY year, genre, platforms, release date, developer, publisher, eligibility state, display order, cover-art link, and trailer link.
 - **Game Metadata File**: A JSON array of game records for one GOTY year, supplied by an authorized admin for ingestion.
 - **Ingestion Review**: The pre-save view of parsed game records, validation findings, duplicate findings, and the expected additions for admin confirmation.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

@@ -1,42 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { useActionState } from "react";
 import { LatePlayerForm } from "@/components/go-force/late-player-form";
 import { GoForceLiveRefresh } from "@/components/go-force/live-refresh";
 import { GameDetailsCard } from "@/components/go-force/game-details-card";
 import { RoundAdvancementCard } from "@/components/go-force/round-advancement-card";
-import { RouletteReveal } from "@/components/go-force/roulette-reveal";
-import { VoteChoiceLabel } from "@/components/go-force/vote-choice-label";
+import { TcgPackStage } from "@/components/go-force/tcg-pack-stage";
+import { PackSoundCues } from "@/components/go-force/pack-sound-cues";
+import { FinalBallotConfetti, PackCloseConfetti } from "@/components/go-force/final-ballot-confetti";
+import { WinnerDetailsList } from "@/components/go-force/winner-details-list";
 import { VotingCountdown } from "@/components/go-force/voting-countdown";
 import { useGoForceLocalMutation } from "@/components/go-force/use-local-mutation";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import {
-  commitGoForceSelection,
-  closeGoForceSelection,
-  drawGoForceSelection,
+  closeGoForcePack,
+  openGoForcePack,
   type GameActionState,
 } from "@/features/go-force/game-actions";
 import {
-  setGoForceWheelFallback,
   startGoForceSession,
+  toggleGoForceParticipantActive,
+  toggleGoForceSelfJoin,
   type SessionActionState,
 } from "@/features/go-force/session-actions";
 import {
   closeGoForceFinalBallot,
   type BallotActionState,
 } from "@/features/go-force/ballot-actions";
-import { goLimitForRound } from "@/features/go-force/rules";
-import {
-  markGoForceLocalMutationFinished,
-  markGoForceLocalMutationStarted,
-} from "@/features/go-force/realtime";
+import { goLimitForRound, packSizeForRound } from "@/features/go-force/rules";
 import type {
   ActiveGoForceAccountOption,
   FacilitatorSessionView,
-  GameVote,
-  SelectionWithVotes,
   SessionParticipant,
 } from "@/features/go-force/types";
 
@@ -50,8 +46,7 @@ function StartSessionForm({ sessionId }: { sessionId: string }) {
     <form className="form-stack" action={action} onSubmit={onSubmit}>
       <input type="hidden" name="sessionId" value={sessionId} />
       <p className="m-0">
-        Starting locks the eligible-game snapshot. The initial roster is locked, but authorized
-        admins and the game master can add late players while voting is open.
+        Starting snapshots all eligible games for this year and activates Round 1.
       </p>
       {state.error && <Message tone="error">{state.error}</Message>}
       {state.success && <Message tone="success">{state.success}</Message>}
@@ -62,7 +57,7 @@ function StartSessionForm({ sessionId }: { sessionId: string }) {
   );
 }
 
-function WheelFallbackToggleForm({
+function SelfJoinToggleForm({
   sessionId,
   enabled,
 }: {
@@ -70,30 +65,29 @@ function WheelFallbackToggleForm({
   enabled: boolean;
 }) {
   const [state, action, pending] = useActionState(
-    setGoForceWheelFallback,
+    toggleGoForceSelfJoin,
     {} satisfies SessionActionState,
   );
   const onSubmit = useGoForceLocalMutation(pending);
-  const currentEnabled = state.wheelFallbackEnabled ?? enabled;
+  const currentEnabled = state.selfJoinEnabled ?? enabled;
 
   return (
     <form className="form-stack border border-line bg-paper p-4" action={action} onSubmit={onSubmit}>
       <input type="hidden" name="sessionId" value={sessionId} />
-      <input type="hidden" name="wheelFallbackEnabled" value={currentEnabled ? "false" : "true"} />
+      <input type="hidden" name="enabled" value={currentEnabled ? "false" : "true"} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="m-0 font-semibold">
-            Draw mode:{" "}
-            {currentEnabled ? "Pre-randomized fallback queue" : "Wheel of Names (with auto-fallback)"}
+            Open self-join: {currentEnabled ? "Open" : "Closed"}
           </p>
           <p className="m-0 mt-1 text-[.88rem] text-muted">
             {currentEnabled
-              ? "Draws pop one game at a time from a pre-randomized list of remaining games without calling Wheel of Names."
-              : "Uses Wheel of Names first and automatically falls back to the pre-randomized remaining list if Wheel of Names is unreachable."}
+              ? "Any signed-in user can join as an active voter from the Go Force lobby or live view."
+              : "Only existing roster players can vote; signed-in users can still spectate live."}
           </p>
         </div>
         <Button purpose="secondary" pending={pending}>
-          {currentEnabled ? "Switch to Wheel of Names" : "Use fallback queue"}
+          {currentEnabled ? "Close self-join" : "Open self-join"}
         </Button>
       </div>
       {state.error && <Message tone="error">{state.error}</Message>}
@@ -102,140 +96,82 @@ function WheelFallbackToggleForm({
   );
 }
 
-function DrawForm({
+function ParticipantActiveToggleButton({
+  sessionId,
+  participant,
+}: {
+  sessionId: string;
+  participant: SessionParticipant;
+}) {
+  const [state, action, pending] = useActionState(
+    toggleGoForceParticipantActive,
+    {} satisfies SessionActionState,
+  );
+  const onSubmit = useGoForceLocalMutation(pending);
+
+  return (
+    <form action={action} onSubmit={onSubmit} className="inline-flex items-center gap-2">
+      <input type="hidden" name="sessionId" value={sessionId} />
+      <input type="hidden" name="accountId" value={participant.account_id} />
+      <input type="hidden" name="active" value={participant.active ? "false" : "true"} />
+      <button
+        type="submit"
+        disabled={pending}
+        className="border border-line bg-card px-2 py-0.5 text-[.78rem] font-semibold hover:border-blue disabled:opacity-50"
+      >
+        {participant.active ? "Set Away" : "Set Active"}
+      </button>
+      {state.error && <span className="text-[.78rem] text-red">{state.error}</span>}
+    </form>
+  );
+}
+
+function OpenPackForm({
   sessionId,
   disabled,
-  wheelFallbackEnabled,
-  onDrawStateChange,
-  onFallbackDraw,
+  packSize,
+  remainingCount,
 }: {
   sessionId: string;
   disabled: boolean;
-  wheelFallbackEnabled: boolean;
-  onDrawStateChange: (active: boolean) => void;
-  onFallbackDraw: (notice: string | undefined) => void;
+  packSize: number;
+  remainingCount: number;
 }) {
   const [state, action, pending] = useActionState(
-    drawGoForceSelection,
+    openGoForcePack,
     {} satisfies GameActionState,
   );
-  const [commitPending, setCommitPending] = useState(false);
-  const [commitError, setCommitError] = useState<string>();
-  const commitStarted = useRef(false);
-
-  useEffect(() => {
-    if (!pending && state.error) onDrawStateChange(false);
-  }, [onDrawStateChange, pending, state.error]);
-
-  useEffect(() => {
-    if (!pending && state.selectionId && state.fallbackUsed) {
-      onDrawStateChange(false);
-      onFallbackDraw(state.success);
-    }
-  }, [onDrawStateChange, onFallbackDraw, pending, state.fallbackUsed, state.selectionId, state.success]);
-
-  const openVoting = () => {
-    if (!state.gameId || commitStarted.current) return;
-    commitStarted.current = true;
-    setCommitPending(true);
-    setCommitError(undefined);
-    startTransition(async () => {
-      markGoForceLocalMutationStarted();
-      try {
-        const result = await commitGoForceSelection(sessionId, state.gameId!);
-        setCommitPending(false);
-        if (result.error) {
-          commitStarted.current = false;
-          setCommitError(result.error);
-        }
-      } catch {
-        commitStarted.current = false;
-        setCommitPending(false);
-        setCommitError("Voting could not be opened. Please retry.");
-      } finally {
-        markGoForceLocalMutationFinished();
-      }
-    });
-  };
-
-  if (state.selectionId && state.fallbackUsed) {
-    return (
-      <div className="grid gap-3" aria-live="polite">
-        {state.success && <Message tone="success">{state.success}</Message>}
-      </div>
-    );
-  }
-
-  if (state.gameId) {
-    return (
-      <div className="grid gap-3" aria-label="Prepared roulette selection">
-        <RouletteReveal
-          key={state.gameId}
-          status="spinning"
-          animation={state.animation}
-          animationFormat={state.animationFormat}
-          animationDurationMs={state.animationDurationMs}
-          onAnimationComplete={() => {
-            onDrawStateChange(false);
-            openVoting();
-          }}
-        />
-        {commitPending && (
-          <p className="m-0 text-center text-muted" role="status">
-            Spin complete. Opening voting…
-          </p>
-        )}
-        {commitError && (
-          <div className="grid justify-items-center gap-2">
-            <Message tone="error">{commitError}</Message>
-            <Button purpose="secondary" type="button" onClick={openVoting}>
-              Retry opening voting
-            </Button>
-          </div>
-        )}
-      </div>
-    );
-  }
+  const onSubmit = useGoForceLocalMutation(pending);
+  const nextCount = Math.min(packSize, remainingCount);
 
   return (
-    <form
-      className="form-stack"
-      action={action}
-      onSubmit={() => {
-        onFallbackDraw(undefined);
-        onDrawStateChange(true);
-      }}
-    >
+    <form className="form-stack mt-4" action={action} onSubmit={onSubmit}>
       <input type="hidden" name="sessionId" value={sessionId} />
-      {state.error && <RouletteReveal status="error" error={state.error} />}
-      {pending && !wheelFallbackEnabled && <RouletteReveal status="pending" />}
-      <Button purpose="primary" pending={pending} disabled={disabled}>
-        {wheelFallbackEnabled ? "Draw next game (Fallback)" : "Spin the roulette"}
+      {state.error && <Message tone="error">{state.error}</Message>}
+      {state.success && <Message tone="success">{state.success}</Message>}
+      <Button purpose="primary" pending={pending} disabled={disabled || remainingCount === 0}>
+        {remainingCount === 0
+          ? "Round deck empty"
+          : `Open next pack (${nextCount} ${nextCount === 1 ? "card" : "cards"})`}
       </Button>
     </form>
   );
 }
 
-function CloseSelectionForm({
-  sessionId,
-  selectionId,
-}: {
-  sessionId: string;
-  selectionId: string;
-}) {
+function ClosePackForm({ sessionId, packId }: { sessionId: string; packId: string }) {
   const [state, action, pending] = useActionState(
-    closeGoForceSelection,
+    closeGoForcePack,
     {} satisfies GameActionState,
   );
   const onSubmit = useGoForceLocalMutation(pending);
   return (
     <form className="form-stack" action={action} onSubmit={onSubmit}>
       <input type="hidden" name="sessionId" value={sessionId} />
-      <input type="hidden" name="selectionId" value={selectionId} />
+      <input type="hidden" name="packId" value={packId} />
       {state.error && <Message tone="error">{state.error}</Message>}
       {state.success && <Message tone="success">{state.success}</Message>}
-      <Button purpose="primary" pending={pending}>
-        Close voting
+      <Button purpose="secondary" pending={pending}>
+        Close pack &amp; reveal votes
       </Button>
     </form>
   );
@@ -259,55 +195,25 @@ function CloseBallotForm({ sessionId }: { sessionId: string }) {
   );
 }
 
-export function VoteBreakdown({
-  selection,
-  participants,
-}: {
-  selection: SelectionWithVotes;
-  participants: SessionParticipant[];
-}) {
-  const count = (choice: GameVote["choice"]) =>
-    selection.votes.filter((vote) => vote.choice === choice).length;
+function RoundThreeGoStatus({ data }: { data: FacilitatorSessionView }) {
+  if (data.currentRound?.round_number !== 3) return null;
+  const activeParticipants = data.participants.filter((p) => p.active);
+  const goVoters = Object.keys(data.roundThreeGoCounts).length;
+  const required = Math.min(data.minimumRoundThreeGoVoters, Math.max(0, activeParticipants.length));
+
   return (
-    <div className="go-force-card border border-line bg-paper p-5" aria-live="polite">
-      <p className="article-type m-0 mb-1 text-[.75rem] font-bold tracking-[.06em] text-red uppercase">
-        Selection result
+    <div className="mt-4 border-t border-line pt-4">
+      <p className="m-0 font-semibold">
+        Round 3 go votes: {goVoters} of {required} required active player
+        {required === 1 ? "" : "s"}
       </p>
-      <GameDetailsCard
-        title={selection.game?.title_snapshot ?? "Selected game"}
-        developer={selection.game?.developer_snapshot}
-        publisher={selection.game?.publisher_snapshot}
-        genre={selection.game?.genre_snapshot}
-        platforms={selection.game?.platforms_snapshot}
-        releaseDate={selection.game?.release_date_snapshot}
-        coverArtUrl={selection.game?.cover_art_url_snapshot}
-        youtubeVideoTrailer={selection.game?.youtube_video_trailer_snapshot}
-      />
-      <p className="mt-2">
-        <strong>{selection.advancement_outcome === "advanced" ? "Advances" : "Eliminated"}</strong>
-        {" · "}
-        <span className="text-success-ink">{count("go")} go</span>
-        {" · "}
-        <span className="text-danger-ink">{count("no-go")} no-go</span>
-        {" · "}
-        <span className="text-muted">{count("abstain")} abstain</span>
-      </p>
-      <ul className="m-3 grid list-none gap-1.5 p-0">
-        {participants.map((participant) => {
-          const vote = selection.votes.find(
-            (row) => row.participant_account_id === participant.account_id,
-          );
+      <ul className="m-2 grid list-none gap-1 p-0 text-[.9rem]">
+        {activeParticipants.map((participant) => {
+          const used = data.roundThreeGoCounts[participant.account_id] ?? 0;
           return (
-            <li
-              key={participant.account_id}
-              className="flex justify-between gap-3 border-b border-line pb-1"
-            >
-              <span>{participant.display_name_snapshot}</span>
-              {vote ? (
-                <VoteChoiceLabel choice={vote.choice} />
-              ) : (
-                <span className="text-muted">Not eligible</span>
-              )}
+            <li key={participant.account_id}>
+              {participant.display_name_snapshot}:{" "}
+              {used > 0 ? `${used} go vote${used === 1 ? "" : "s"}` : "No go vote yet"}
             </li>
           );
         })}
@@ -316,68 +222,62 @@ export function VoteBreakdown({
   );
 }
 
-function RoundThreeGoStatus({ data }: { data: FacilitatorSessionView }) {
-  if (data.currentRound?.round_number !== 3) return null;
-  const goVoterCount = Object.keys(data.roundThreeGoCounts).length;
-  return (
-    <div className="go-force-card border border-line bg-paper p-5">
-      <h3 className="m-0 font-display text-[1.2rem] text-blue">Round 3 go check</h3>
-      <p className="m-0 mt-1 text-muted">
-        {goVoterCount} of {data.minimumRoundThreeGoVoters} required players have cast a Go. Other
-        rostered players do not need to vote Go for the session to continue.
-      </p>
-      <ul className="m-3 grid list-none gap-1 p-0">
-        {data.participants
-          .filter((participant) => participant.active)
-          .map((participant) => (
-            <li key={participant.account_id} className="flex justify-between gap-3">
-              <span>{participant.display_name_snapshot}</span>
-              <strong>
-                {data.roundThreeGoCounts[participant.account_id] ? "Go used" : "No Go"}
-              </strong>
-            </li>
-          ))}
-      </ul>
-    </div>
-  );
-}
-
 export function FacilitatorSession({
   data,
-  addableAccounts,
-  canAddParticipants,
+  addableAccounts = [],
+  canAddParticipants: canAddParticipantsProp,
 }: {
   data: FacilitatorSessionView;
-  addableAccounts: ActiveGoForceAccountOption[];
-  canAddParticipants: boolean;
+  addableAccounts?: ActiveGoForceAccountOption[];
+  canAddParticipants?: boolean;
 }) {
-  const [drawInProgress, setDrawInProgress] = useState(false);
-  const [fallbackNotice, setFallbackNotice] = useState<string>();
   const {
     session,
-    participants,
     currentRound,
-    currentSelection,
-    closingSelection,
+    currentPack,
+    closingPack,
     remainingGames,
     finalists,
     ballotSubmittedCount,
   } = data;
-  const activeParticipants = participants.filter((participant) => participant.active);
-  const submittedVotes = data.selectionProgress?.submitted ?? 0;
-  const eligibleVoters = data.selectionProgress?.eligible ?? activeParticipants.length;
-  const winnerTitles = (data.result?.winner_game_ids ?? []).map(
-    (gameId) => data.games.find((game) => game.id === gameId)?.title_snapshot ?? "Winner",
-  );
+
+  const activeParticipants = data.participants.filter((p) => p.active);
+  const awayParticipants = data.participants.filter((p) => !p.active);
+  const canManageRoster =
+    session.status === "ready" || session.status === "live" || session.status === "final_ballot";
+  const canAddParticipants =
+    (canAddParticipantsProp ??
+      (session.status === "live" || session.status === "final_ballot")) &&
+    data.participants.length < 64;
+
+  const winnerGameIds = data.result?.winner_game_ids ?? [];
+  const hasWinnerDetails = winnerGameIds.some((id) => data.games.some((game) => game.id === id));
+
+  const displayedPack = currentPack ?? closingPack;
 
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 font-semibold">
-          GOTY {session.goty_year} · {session.status.replaceAll("_", " ")}
+        <p className="m-0 text-muted">
+          Session status: <strong className="text-ink">{session.status}</strong> ·{" "}
+          <Link className="text-link" href={`/go-force/session/${session.id}`}>
+            Open player / spectator link
+          </Link>
         </p>
-        <GoForceLiveRefresh sessionId={session.id} />
+        <div className="flex flex-wrap items-center gap-2">
+          <FinalBallotConfetti status={session.status} />
+          <PackCloseConfetti pack={displayedPack} />
+          <PackSoundCues
+            activePackId={displayedPack?.id ?? null}
+            activePackClosed={displayedPack ? displayedPack.closed_at !== null : false}
+          />
+          <GoForceLiveRefresh sessionId={session.id} />
+        </div>
       </div>
+
+      {canManageRoster && (
+        <SelfJoinToggleForm sessionId={session.id} enabled={session.self_join_enabled} />
+      )}
 
       <section
         className="go-force-card border border-line bg-paper p-5"
@@ -387,22 +287,45 @@ export function FacilitatorSession({
           Session roster
         </h2>
         <p className="m-0 mt-1 text-muted">
-          {canAddParticipants
-            ? `${activeParticipants.length} of 64 players. The initial roster is locked; late players can still be added.`
-            : session.status === "ready"
-              ? "The ready roster can be adjusted from Go Force admin before the session starts."
-              : "This session is closed to new players."}
+          {activeParticipants.length} active · {awayParticipants.length} away ({data.participants.length} of 64 total).
         </p>
-        <ul className="m-3 grid list-none gap-1 p-0">
-          {activeParticipants.map((participant) => (
-            <li key={participant.account_id}>{participant.display_name_snapshot}</li>
-          ))}
-        </ul>
+
+        {data.participants.length > 0 ? (
+          <ul className="m-3 grid list-none gap-2 p-0">
+            {data.participants.map((participant) => (
+              <li
+                key={participant.account_id}
+                className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-1.5"
+              >
+                <span>
+                  {participant.display_name_snapshot}{" "}
+                  <span
+                    className={
+                      participant.active
+                        ? "ml-1 text-[.78rem] font-semibold text-blue"
+                        : "ml-1 text-[.78rem] text-muted"
+                    }
+                  >
+                    ({participant.active ? "Active" : "Away"})
+                  </span>
+                </span>
+                {canManageRoster && (
+                  <ParticipantActiveToggleButton sessionId={session.id} participant={participant} />
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="m-0 mt-2 text-[.9rem] text-muted">
+            No pre-rostered players yet. Signed-in users can self-join when open self-join is enabled.
+          </p>
+        )}
+
         {canAddParticipants && (
           <LatePlayerForm
             sessionId={session.id}
             accounts={addableAccounts}
-            participantCount={activeParticipants.length}
+            participantCount={data.participants.length}
           />
         )}
       </section>
@@ -411,19 +334,8 @@ export function FacilitatorSession({
 
       {session.status === "ready" && (
         <section className="go-force-card border border-line p-5">
-          <h2 className="m-0 font-display text-[1.7rem] text-blue">Roster confirmed</h2>
-          <ol className="m-4 list-decimal pl-5">
-            {activeParticipants.map((participant) => (
-              <li key={participant.account_id}>{participant.display_name_snapshot}</li>
-            ))}
-          </ol>
-          <div className="grid gap-4">
-            <WheelFallbackToggleForm
-              sessionId={session.id}
-              enabled={session.wheel_fallback_enabled}
-            />
-            <StartSessionForm sessionId={session.id} />
-          </div>
+          <h2 className="m-0 font-display text-[1.7rem] text-blue">Ready to start</h2>
+          <StartSessionForm sessionId={session.id} />
         </section>
       )}
 
@@ -432,71 +344,52 @@ export function FacilitatorSession({
           <p className="article-type m-0 mb-1 text-[.75rem] font-bold tracking-[.06em] text-red uppercase">
             Round {currentRound.round_number} of 3
           </p>
-          <h2 className="m-0 font-display text-[1.7rem] text-blue">Roulette and vote control</h2>
+          <h2 className="m-0 font-display text-[1.7rem] text-blue">TCG Pack Stage</h2>
           <p className="mt-2 text-muted">
-            {goLimitForRound(currentRound.round_number)} go vote
-            {goLimitForRound(currentRound.round_number) === 1 ? "" : "s"} per player.{" "}
-            {remainingGames.length} game{remainingGames.length === 1 ? "" : "s"} left to select in
-            this round.
+            Pack size: {packSizeForRound(currentRound.round_number, currentRound.pack_size)} ·{" "}
+            {goLimitForRound(currentRound.round_number, currentRound.go_limit)} go vote
+            {goLimitForRound(currentRound.round_number, currentRound.go_limit) === 1 ? "" : "s"} per
+            player · {remainingGames.length} game{remainingGames.length === 1 ? "" : "s"} left in
+            deck.
           </p>
-          <div className="my-4">
-            <WheelFallbackToggleForm
-              sessionId={session.id}
-              enabled={session.wheel_fallback_enabled}
-            />
-          </div>
 
-          {currentSelection ? (
+          {currentPack ? (
             <div className="mt-4 grid gap-4">
-              {fallbackNotice && <Message tone="success">{fallbackNotice}</Message>}
-              <div className="border-l-4 border-blue bg-paper px-4 py-3">
-                <p className="m-0 text-[.75rem] font-bold tracking-[.06em] text-red uppercase">
-                  Voting open
-                </p>
-                <RouletteReveal
-                  key={currentSelection.id}
-                  title={currentSelection.game?.title_snapshot ?? "Selected game"}
+              {currentPack.voting_deadline_at && (
+                <VotingCountdown
+                  kind="round"
+                  deadlineAt={currentPack.voting_deadline_at}
+                  sessionId={session.id}
+                  packId={currentPack.id}
                 />
-                <GameDetailsCard
-                  title={currentSelection.game?.title_snapshot ?? "Selected game"}
-                  developer={currentSelection.game?.developer_snapshot}
-                  publisher={currentSelection.game?.publisher_snapshot}
-                  genre={currentSelection.game?.genre_snapshot}
-                  platforms={currentSelection.game?.platforms_snapshot}
-                  releaseDate={currentSelection.game?.release_date_snapshot}
-                  coverArtUrl={currentSelection.game?.cover_art_url_snapshot}
-                  youtubeVideoTrailer={currentSelection.game?.youtube_video_trailer_snapshot}
-                />
-                <p className="m-0 mt-1">
-                  {submittedVotes} of {eligibleVoters} players have submitted. Individual votes stay
-                  hidden on player screens.
-                </p>
-                {currentSelection.voting_deadline_at && (
-                  <div className="mt-3">
-                    <VotingCountdown
-                      kind="round"
-                      deadlineAt={currentSelection.voting_deadline_at}
-                      sessionId={session.id}
-                      selectionId={currentSelection.id}
-                    />
-                  </div>
-                )}
-              </div>
-              <CloseSelectionForm sessionId={session.id} selectionId={currentSelection.id} />
+              )}
+              <TcgPackStage
+                pack={currentPack}
+                remainingInDeck={remainingGames.length}
+                endorsementCountsByGameId={data.endorsementCountsByGameId}
+                showFlipOneByOneToggle
+              />
+              <ClosePackForm sessionId={session.id} packId={currentPack.id} />
             </div>
           ) : (
-            <DrawForm
-              sessionId={session.id}
-              disabled={remainingGames.length === 0}
-              wheelFallbackEnabled={session.wheel_fallback_enabled}
-              onDrawStateChange={setDrawInProgress}
-              onFallbackDraw={setFallbackNotice}
-            />
+            <div className="grid gap-4">
+              <OpenPackForm
+                sessionId={session.id}
+                disabled={remainingGames.length === 0}
+                packSize={packSizeForRound(currentRound.round_number, currentRound.pack_size)}
+                remainingCount={remainingGames.length}
+              />
+              {closingPack && (
+                <TcgPackStage
+                  pack={closingPack}
+                  remainingInDeck={remainingGames.length}
+                  endorsementCountsByGameId={data.endorsementCountsByGameId}
+                  callReveals={data.packCallRevealsByPackId?.[closingPack.id] ?? []}
+                />
+              )}
+            </div>
           )}
 
-          {closingSelection && !drawInProgress && (
-            <VoteBreakdown selection={closingSelection} participants={activeParticipants} />
-          )}
           <RoundThreeGoStatus data={data} />
         </section>
       )}
@@ -506,8 +399,8 @@ export function FacilitatorSession({
           <h2 className="m-0 font-display text-[1.7rem] text-blue">Final ballot</h2>
           <p>
             {ballotSubmittedCount} of{" "}
-            {data.finalBallotProgress?.eligible ?? activeParticipants.length} players have submitted
-            a final ballot.
+            {data.finalBallotProgress?.eligible ?? activeParticipants.length} active players have
+            submitted a final ballot.
           </p>
           {session.final_ballot_deadline_at && (
             <VotingCountdown
@@ -518,7 +411,7 @@ export function FacilitatorSession({
           )}
           <ul className="m-3 grid list-none gap-3 p-0">
             {finalists.map((finalist) => (
-              <li key={finalist.gameId}>
+              <li key={finalist.gameId} className="grid gap-1">
                 <GameDetailsCard
                   title={finalist.title}
                   developer={finalist.developer}
@@ -529,6 +422,13 @@ export function FacilitatorSession({
                   coverArtUrl={finalist.coverArtUrl}
                   youtubeVideoTrailer={finalist.youtubeVideoTrailer}
                 />
+                {(finalist.endorsementVotes ?? 0) > 0 && (
+                  <p className="m-0 text-[.85rem] font-semibold text-ink">
+                    ★ {finalist.endorsementVotes} GOTY Endorsement
+                    {finalist.endorsementVotes === 1 ? "" : "s"} (+{finalist.endorsementVotes}{" "}
+                    bonus)
+                  </p>
+                )}
               </li>
             ))}
           </ul>
@@ -541,11 +441,12 @@ export function FacilitatorSession({
           <p className="article-type m-0 mb-1 text-[.75rem] font-bold tracking-[.06em] text-red uppercase">
             GOTY {session.goty_year}
           </p>
-          <h2 className="m-0 font-display text-[1.7rem] text-blue">
-            {winnerTitles.join(" / ") || "Winner recorded"}
-          </h2>
-          <p>Vote completion: {session.vote_completion_percentage ?? 0}%.</p>
-          <p>
+          {hasWinnerDetails ? (
+            <WinnerDetailsList winnerGameIds={winnerGameIds} games={data.games} />
+          ) : (
+            <h2 className="m-0 font-display text-[1.7rem] text-blue">Winner recorded</h2>
+          )}
+          <p className="mt-4">
             {data.result?.results_visible
               ? "The results page is public."
               : "The results page is hidden until an admin publishes it."}
@@ -581,8 +482,8 @@ export function FacilitatorSession({
         <section className="go-force-card border border-line bg-paper p-5">
           <h2 className="m-0 font-display text-[1.7rem] text-blue">Session incomplete</h2>
           <p>
-            The configured Round 3 Go-voter minimum or a final-ballot completion requirement was not
-            met. No GOTY result was published.
+            The configured Round 3 Go-voter minimum or a final-ballot requirement was not met. No
+            GOTY result was published.
           </p>
           <Link className="text-link" href="/admin/go-force">
             Return to Go Force admin

@@ -75,9 +75,17 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
                   coverArtUrl={finalist.coverArtUrl}
                   youtubeVideoTrailer={finalist.youtubeVideoTrailer}
                 />
-                <strong>
-                  {finalist.votes} vote{finalist.votes === 1 ? "" : "s"}
-                </strong>
+                <div className="flex flex-wrap items-center gap-3 text-[.92rem]">
+                  <strong>
+                    {finalist.votes} total point{finalist.votes === 1 ? "" : "s"}
+                  </strong>
+                  <span className="text-muted">
+                    ({finalist.ordinaryVotes ?? finalist.votes} ordinary vote
+                    {(finalist.ordinaryVotes ?? finalist.votes) === 1 ? "" : "s"} +{" "}
+                    {finalist.endorsementVotes ?? 0} GOTY Endorsement
+                    {(finalist.endorsementVotes ?? 0) === 1 ? "" : "s"})
+                  </span>
+                </div>
               </li>
             );
           })}
@@ -85,6 +93,9 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
       </section>
 
       {rounds.map((round) => {
+        const roundPacks = (data.roundsWithPacks ?? [])
+          .find((entry) => entry.round.id === round.id)
+          ?.packs ?? [];
         const roundSelections = selections.filter((selection) => selection.round_id === round.id);
         return (
           <section
@@ -104,7 +115,46 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
                 : `Games that advanced from Round ${round.round_number - 1}.`}{" "}
               {round.go_limit} go vote{round.go_limit === 1 ? "" : "s"} per player.
             </p>
-            {roundSelections.length ? (
+            {session.session_mode === "packs" ? (
+              roundPacks.length ? (
+                <div className="m-4 grid gap-4">
+                  {roundPacks.map((pack) => (
+                    <div key={pack.id} className="border border-line bg-paper p-4">
+                      <h3 className="m-0 font-display text-[1.25rem] text-blue">
+                        Pack #{pack.pack_number} ({pack.cards.length}{" "}
+                        {pack.cards.length === 1 ? "card" : "cards"})
+                      </h3>
+                      <ul className="m-3 grid list-none gap-3 p-0 sm:grid-cols-2">
+                        {pack.cards.map((card) => (
+                          <li key={card.id} className="border border-line bg-card p-3">
+                            <p className="m-0 font-semibold">
+                              #{card.card_order} · {card.game?.title_snapshot ?? "Game"}
+                            </p>
+                            <p
+                              className={
+                                card.advancement_outcome === "advanced"
+                                  ? "m-0 mt-1 text-[.88rem] font-semibold text-success-ink"
+                                  : "m-0 mt-1 text-[.88rem] font-semibold text-danger-ink"
+                              }
+                            >
+                              {card.advancement_outcome === "advanced"
+                                ? `Advanced · ${card.goCount} go${
+                                    card.goVoters.length
+                                      ? ` (${card.goVoters.join(", ")})`
+                                      : ""
+                                  }`
+                                : "Eliminated"}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted">No packs were opened in this round.</p>
+              )
+            ) : roundSelections.length ? (
               <ul className="m-4 grid list-none gap-4 p-0">
                 {roundSelections.map((selection) => {
                   const goCount = selection.votes.filter((vote) => vote.choice === "go").length;
@@ -162,6 +212,41 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
           </section>
         );
       })}
+
+      {(data.gotyCallHistory ?? []).length > 0 && (
+        <section
+          className="go-force-card border border-line p-5"
+          aria-labelledby="go-force-goty-call-history"
+        >
+          <h2 id="go-force-goty-call-history" className="m-0 font-display text-[1.6rem] text-blue">
+            GOTY Call history
+          </h2>
+          <p className="m-0 mt-1 text-muted">
+            Every secret GOTY Call revealed during packs and the Final Ballot.
+          </p>
+          <ul className="m-4 grid list-none gap-2 p-0">
+            {(data.gotyCallHistory ?? []).map((entry) => (
+              <li
+                key={entry.callId}
+                className={[
+                  "border-l-4 px-4 py-2.5 text-[.92rem]",
+                  entry.outcome === "succeeded"
+                    ? "border-gold bg-notice-bg text-ink"
+                    : "border-red bg-danger-bg text-danger-ink",
+                ].join(" ")}
+              >
+                <strong>
+                  {entry.isFinalBallot
+                    ? "Final Ballot"
+                    : `Round ${entry.roundNumber ?? "?"}${entry.packNumber ? ` · Pack #${entry.packNumber}` : ""}`}
+                </strong>{" "}
+                — {entry.callerName} called <strong>{entry.gameTitle}</strong> (
+                {entry.outcome === "succeeded" ? "Succeeded · +1 Endorsement" : "Clashed · Refunded"})
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="go-force-card border border-line p-5" aria-labelledby="go-force-remarks">
         <h2 id="go-force-remarks" className="m-0 font-display text-[1.6rem] text-blue">

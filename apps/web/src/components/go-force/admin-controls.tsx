@@ -50,19 +50,31 @@ function VisibilityForm({ visible }: { visible: boolean }) {
 }
 
 function VotingSettingsForm({
+  round1PackSize,
+  round2PackSize,
+  round3PackSize,
+  round1GoLimit,
+  round2GoLimit,
+  round3GoLimit,
+  defaultSelfJoinEnabled,
   roundVotingSeconds,
   roundVotingTimed,
   finalBallotSeconds,
   finalBallotTimed,
   minimumRoundThreeGoVoters,
-  wheelFallbackEnabled,
 }: {
+  round1PackSize: number;
+  round2PackSize: number;
+  round3PackSize: number;
+  round1GoLimit: number;
+  round2GoLimit: number;
+  round3GoLimit: number;
+  defaultSelfJoinEnabled: boolean;
   roundVotingSeconds: number;
   roundVotingTimed: boolean;
   finalBallotSeconds: number;
   finalBallotTimed: boolean;
   minimumRoundThreeGoVoters: number;
-  wheelFallbackEnabled: boolean;
 }) {
   const [state, action, pending] = useActionState(
     saveGoForceVotingSettings,
@@ -70,14 +82,84 @@ function VotingSettingsForm({
   );
   return (
     <form className="form-stack settings-form" action={action}>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <TextField
+          label="Round 1 pack size"
+          name="round1PackSize"
+          type="number"
+          min={1}
+          max={100}
+          defaultValue={round1PackSize}
+          required
+        />
+        <TextField
+          label="Round 2 pack size"
+          name="round2PackSize"
+          type="number"
+          min={1}
+          max={100}
+          defaultValue={round2PackSize}
+          required
+        />
+        <TextField
+          label="Round 3 pack size"
+          name="round3PackSize"
+          type="number"
+          min={1}
+          max={100}
+          defaultValue={round3PackSize}
+          required
+        />
+        <TextField
+          label="Round 1 Go limit"
+          name="round1GoLimit"
+          type="number"
+          min={1}
+          max={20}
+          defaultValue={round1GoLimit}
+          required
+        />
+        <TextField
+          label="Round 2 Go limit"
+          name="round2GoLimit"
+          type="number"
+          min={1}
+          max={20}
+          defaultValue={round2GoLimit}
+          required
+        />
+        <TextField
+          label="Round 3 Go limit"
+          name="round3GoLimit"
+          type="number"
+          min={1}
+          max={20}
+          defaultValue={round3GoLimit}
+          required
+        />
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
+        <Checkbox
+          name="defaultSelfJoinEnabled"
+          defaultChecked={defaultSelfJoinEnabled}
+          label="Enable open self-join by default for new sessions"
+        />
+        <TextField
+          label="Minimum Round 3 Go voters"
+          name="minimumRoundThreeGoVoters"
+          type="number"
+          min={1}
+          max={64}
+          defaultValue={minimumRoundThreeGoVoters}
+          required
+        />
         <Checkbox
           name="roundVotingTimed"
           defaultChecked={roundVotingTimed}
-          label="Use a timer for round votes"
+          label="Use a timer for pack votes"
         />
         <TextField
-          label="Round vote duration (seconds)"
+          label="Pack vote duration (seconds)"
           name="roundVotingSeconds"
           type="number"
           min={5}
@@ -99,30 +181,15 @@ function VotingSettingsForm({
           defaultValue={finalBallotSeconds}
           required
         />
-        <TextField
-          label="Minimum Round 3 Go voters"
-          name="minimumRoundThreeGoVoters"
-          type="number"
-          min={1}
-          max={64}
-          defaultValue={minimumRoundThreeGoVoters}
-          required
-        />
-        <Checkbox
-          name="wheelFallbackEnabled"
-          defaultChecked={wheelFallbackEnabled}
-          label="Use pre-randomized fallback instead of Wheel of Names"
-        />
       </div>
       <p className="m-0 text-[.88rem] text-muted">
-        Timers default to 10 seconds. Choose 5–600 seconds. With a timer disabled, only the
-        facilitator can close that vote; changes do not alter votes already in progress. Round 3
-        needs Go votes from at least the configured number of players (1–64).
+        Defaults apply to newly created sessions. With timers disabled, packs auto-close when all
+        active players lock in or when the facilitator closes them manually.
       </p>
       {state.error && <Message tone="error">{state.error}</Message>}
       {state.success && <Message tone="success">{state.success}</Message>}
       <Button purpose="primary" pending={pending}>
-        Save voting timers
+        Save pack &amp; voting defaults
       </Button>
     </form>
   );
@@ -337,9 +404,11 @@ function AddGameForm({ latestYear }: { latestYear: number }) {
 function CreateSessionForm({
   accounts,
   latestYear,
+  settings,
 }: {
   accounts: GoForceAdminData["accounts"];
   latestYear: number;
+  settings: GoForceAdminData["settings"];
 }) {
   const [state, action, pending] = useActionState(
     createGoForceSession,
@@ -357,9 +426,69 @@ function CreateSessionForm({
         required
       />
       <fieldset className="m-0 border border-line p-3">
-        <legend className="px-1 font-semibold">Player roster</legend>
+        <legend className="px-1 font-semibold">Session pack &amp; Go overrides</legend>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <TextField
+            label="R1 pack size"
+            name="round1PackSize"
+            type="number"
+            min={1}
+            max={100}
+            defaultValue={settings.round_1_pack_size}
+          />
+          <TextField
+            label="R2 pack size"
+            name="round2PackSize"
+            type="number"
+            min={1}
+            max={100}
+            defaultValue={settings.round_2_pack_size}
+          />
+          <TextField
+            label="R3 pack size"
+            name="round3PackSize"
+            type="number"
+            min={1}
+            max={100}
+            defaultValue={settings.round_3_pack_size}
+          />
+          <TextField
+            label="R1 Go limit"
+            name="round1GoLimit"
+            type="number"
+            min={1}
+            max={20}
+            defaultValue={settings.round_1_go_limit}
+          />
+          <TextField
+            label="R2 Go limit"
+            name="round2GoLimit"
+            type="number"
+            min={1}
+            max={20}
+            defaultValue={settings.round_2_go_limit}
+          />
+          <TextField
+            label="R3 Go limit"
+            name="round3GoLimit"
+            type="number"
+            min={1}
+            max={20}
+            defaultValue={settings.round_3_go_limit}
+          />
+        </div>
+        <div className="mt-3">
+          <Checkbox
+            name="selfJoinEnabled"
+            defaultChecked={settings.default_self_join_enabled}
+            label="Allow signed-in users to self-join this session"
+          />
+        </div>
+      </fieldset>
+      <fieldset className="m-0 border border-line p-3">
+        <legend className="px-1 font-semibold">Initial player roster (optional)</legend>
         <p className="m-0 mb-2 text-[.88rem] text-muted">
-          Roster order follows the selected accounts and is locked when the session starts.
+          You can pre-select up to 64 players or leave empty and let players self-join live.
         </p>
         <div className="grid max-h-64 gap-2 overflow-y-auto md:grid-cols-2">
           {accounts.map((account) => (
@@ -517,12 +646,18 @@ export function GoForceAdminControls({ data }: { data: GoForceAdminData }) {
               current deadline.
             </p>
             <VotingSettingsForm
+              round1PackSize={data.settings.round_1_pack_size}
+              round2PackSize={data.settings.round_2_pack_size}
+              round3PackSize={data.settings.round_3_pack_size}
+              round1GoLimit={data.settings.round_1_go_limit}
+              round2GoLimit={data.settings.round_2_go_limit}
+              round3GoLimit={data.settings.round_3_go_limit}
+              defaultSelfJoinEnabled={data.settings.default_self_join_enabled}
               roundVotingSeconds={data.settings.round_voting_seconds}
               roundVotingTimed={data.settings.round_voting_timed}
               finalBallotSeconds={data.settings.final_ballot_seconds}
               finalBallotTimed={data.settings.final_ballot_timed}
               minimumRoundThreeGoVoters={data.settings.minimum_round_three_go_voters}
-              wheelFallbackEnabled={data.settings.wheel_fallback_enabled}
             />
           </section>
         </div>
@@ -600,7 +735,11 @@ export function GoForceAdminControls({ data }: { data: GoForceAdminData }) {
           <p className="m-0 mt-1 text-muted">
             A session locks its roster and game list when it starts.
           </p>
-          <CreateSessionForm accounts={data.accounts} latestYear={latestYear} />
+          <CreateSessionForm
+            accounts={data.accounts}
+            latestYear={latestYear}
+            settings={data.settings}
+          />
           {data.sessions.length ? (
             <ul className="mt-6 grid list-none gap-4 p-0">
               {data.sessions.map((session) => (
