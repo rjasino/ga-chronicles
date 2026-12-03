@@ -7,6 +7,8 @@ import { GameDetailsCard } from "@/components/go-force/game-details-card";
 import { RoundAdvancementCard } from "@/components/go-force/round-advancement-card";
 import { TcgPackStage } from "@/components/go-force/tcg-pack-stage";
 import { PackSoundCues } from "@/components/go-force/pack-sound-cues";
+import { FinalBallotConfetti, PackCloseConfetti } from "@/components/go-force/final-ballot-confetti";
+import { WinnerDetailsList } from "@/components/go-force/winner-details-list";
 import { VotingCountdown } from "@/components/go-force/voting-countdown";
 import { useGoForceLocalMutation } from "@/components/go-force/use-local-mutation";
 import { Button } from "@/components/ui/button";
@@ -318,6 +320,7 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
 
   return (
     <div className="grid gap-5">
+      <FinalBallotConfetti status={session.status} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <p className="m-0 font-semibold">
@@ -339,6 +342,7 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
             )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <PackCloseConfetti pack={displayedPack} />
           <PackSoundCues
             activePackId={displayedPack?.id ?? null}
             activePackClosed={displayedPack ? displayedPack.closed_at !== null : false}
@@ -482,8 +486,15 @@ export function PlayerSession({ data }: { data: PlayerSessionView }) {
 
       {session.status === "complete" && (
         <section className="go-force-card border border-line bg-paper p-5">
+          <p className="article-type m-0 mb-1 text-[.75rem] font-bold tracking-[.06em] text-red uppercase">
+            GOTY {session.goty_year}
+          </p>
           <h2 className="m-0 font-display text-[1.7rem] text-blue">The GOTY has been decided</h2>
-          <p>
+          <WinnerDetailsList
+            winnerGameIds={data.result?.winner_game_ids ?? []}
+            games={data.games}
+          />
+          <p className="mt-4">
             The final ballot is closed and the result has been recorded.{" "}
             {data.result?.results_visible
               ? "The results page is public."

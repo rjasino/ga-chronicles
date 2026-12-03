@@ -126,7 +126,7 @@ export function GoForceResultsPage({ data }: { data: PublicResultsView }) {
                               className={
                                 card.advancement_outcome === "advanced"
                                   ? "m-0 mt-1 text-[.88rem] font-semibold text-success-ink"
-                                  : "m-0 mt-1 text-[.88rem] text-muted"
+                                  : "m-0 mt-1 text-[.88rem] font-semibold text-danger-ink"
                               }
                             >
                               {card.advancement_outcome === "advanced"

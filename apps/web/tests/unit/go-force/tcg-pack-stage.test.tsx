@@ -122,4 +122,20 @@ describe("TcgPackStage", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Watch trailer/i })).toBeInTheDocument();
   });
+
+  it("styles closed pack outcomes with green for advanced/go and red for eliminated", () => {
+    render(<TcgPackStage pack={makePack(1, true)} remainingInDeck={0} />);
+
+    const advancedBadge = screen.getByText("Advanced · 1 Go");
+    expect(advancedBadge.className).toContain("border-success-line");
+    expect(advancedBadge.className).toContain("bg-success-bg");
+    expect(advancedBadge.className).toContain("text-success-ink");
+    expect(advancedBadge.closest("article")?.className).toContain("border-success-line");
+
+    const eliminatedBadge = screen.getByText("Eliminated");
+    expect(eliminatedBadge.className).toContain("border-red");
+    expect(eliminatedBadge.className).toContain("bg-danger-bg");
+    expect(eliminatedBadge.className).toContain("text-danger-ink");
+    expect(eliminatedBadge.closest("article")?.className).toContain("border-red");
+  });
 });

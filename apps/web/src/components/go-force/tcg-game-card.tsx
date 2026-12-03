@@ -69,9 +69,13 @@ export function TcgGameCard({
     <article
       className={[
         "go-force-tcg-card flex flex-col justify-between border-2 bg-card p-3 transition",
-        selected ? "border-blue ring-2 ring-blue/40" : "border-line",
-        isAdvanced ? "border-blue bg-blue/5" : "",
-        isEliminated ? "opacity-75" : "",
+        isAdvanced
+          ? "border-success-line bg-success-bg/60 ring-1 ring-success-line/30"
+          : isEliminated
+            ? "border-red/80 bg-danger-bg/45"
+            : selected
+              ? "border-blue ring-2 ring-blue/40"
+              : "border-line",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -110,8 +114,10 @@ export function TcgGameCard({
           {packClosed && (
             <span
               className={[
-                "absolute right-1.5 top-1.5 px-2 py-0.5 text-[.72rem] font-bold uppercase tracking-wider",
-                isAdvanced ? "bg-blue text-white" : "bg-paper/90 text-muted border border-line",
+                "absolute right-1.5 top-1.5 border px-2 py-0.5 text-[.72rem] font-bold uppercase tracking-wider",
+                isAdvanced
+                  ? "border-success-line bg-success-bg text-success-ink"
+                  : "border-red bg-danger-bg text-danger-ink",
               ].join(" ")}
             >
               {isAdvanced ? `Advanced · ${card.goCount} Go` : "Eliminated"}
@@ -139,7 +145,7 @@ export function TcgGameCard({
         )}
 
         {packClosed && card.goVoters.length > 0 && (
-          <p className="m-0 mt-2 text-[.78rem] font-semibold text-blue">
+          <p className="m-0 mt-2 text-[.78rem] font-semibold text-success-ink">
             Champions: {card.goVoters.join(", ")}
           </p>
         )}
