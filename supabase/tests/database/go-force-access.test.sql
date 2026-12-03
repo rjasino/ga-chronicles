@@ -10,7 +10,7 @@ select has_function('public', 'go_force_commit_selection', array['uuid', 'uuid']
 select hasnt_function('public', 'go_force_draw_selection', array['uuid'], 'random selection function is removed');
 select has_function('public', 'go_force_submit_game_vote', array['uuid', 'text'], 'game vote function exists');
 select has_function('public', 'go_force_close_selection', array['uuid'], 'selection close function exists');
-select has_function('public', 'go_force_submit_final_ballot', array['uuid', 'uuid', 'text'], 'final ballot function exists');
+select has_function('public', 'go_force_submit_final_ballot', array['uuid', 'uuid', 'text', 'uuid'], 'final ballot function exists');
 select has_function('public', 'go_force_close_final_ballot', array['uuid'], 'final ballot close function exists');
 
 -- Deterministic session fixtures: reader and contributor are on the roster.
