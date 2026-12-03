@@ -28,6 +28,13 @@ function playChime(type: "open" | "close") {
       osc.start(now + idx * 0.08);
       osc.stop(now + idx * 0.08 + 0.3);
     });
+
+    window.setTimeout(
+      () => {
+        void ctx.close().catch(() => undefined);
+      },
+      (notes.length - 1) * 80 + 310,
+    );
   } catch {
     // Autoplay-blocked or unsupported environments silently ignore audio cues.
   }

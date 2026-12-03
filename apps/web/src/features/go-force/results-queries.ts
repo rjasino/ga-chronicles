@@ -32,7 +32,6 @@ export async function getPublishedResults(sessionId: string): Promise<PublicResu
     .map((reveal) => ({
       ...reveal,
       packNumber: reveal.packId ? (packNumberById.get(reveal.packId) ?? null) : null,
-      resolvedAt: null,
     }))
     .sort((a, b) => {
       if (a.isFinalBallot !== b.isFinalBallot) return a.isFinalBallot ? 1 : -1;

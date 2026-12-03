@@ -240,6 +240,7 @@ export type GotyCallReveal = {
   gameId: string;
   gameTitle: string;
   outcome: "succeeded" | "clashed";
+  resolvedAt: string | null;
   roundNumber: GoForceRoundNumber | null;
   packId: string | null;
   isFinalBallot: boolean;
@@ -247,7 +248,6 @@ export type GotyCallReveal = {
 
 export type GotyCallHistoryEntry = GotyCallReveal & {
   packNumber: number | null;
-  resolvedAt: string | null;
 };
 
 export type SelectionWithVotes = GameSelection & {
