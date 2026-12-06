@@ -72,6 +72,13 @@ export function TcgPackStage({
     });
   }
 
+  const isExtraPack = Boolean(pack.isExtraPack ?? pack.is_extra_pack);
+  const extraPackVoid =
+    packClosed &&
+    isExtraPack &&
+    callReveals.length === 0 &&
+    pack.cards.every((card) => card.goCount === 0);
+
   return (
     <section
       aria-label={`Round ${roundNumber} Pack ${pack.pack_number}`}
@@ -82,9 +89,16 @@ export function TcgPackStage({
           <p className="m-0 text-[.76rem] font-bold uppercase tracking-[.12em] text-muted">
             Round {roundNumber} · {packClosed ? "Pack Revealed" : "Live Booster Pack"}
           </p>
-          <h3 className="m-0 mt-0.5 font-display text-[1.4rem] text-blue">
-            Pack #{pack.pack_number} · {pack.cards.length}{" "}
-            {pack.cards.length === 1 ? "card" : "cards"}
+          <h3 className="m-0 mt-0.5 flex flex-wrap items-center gap-2 font-display text-[1.4rem] text-blue">
+            <span>
+              Pack #{pack.pack_number} · {pack.cards.length}{" "}
+              {pack.cards.length === 1 ? "card" : "cards"}
+            </span>
+            {isExtraPack && (
+              <span className="border border-gold bg-notice-bg px-2 py-0.5 font-sans text-[.72rem] font-bold uppercase tracking-[.08em] text-ink">
+                Extra pack
+              </span>
+            )}
           </h3>
         </div>
 
@@ -125,6 +139,12 @@ export function TcgPackStage({
         </div>
       )}
 
+      {isExtraPack && !packClosed && (
+        <p className="mt-3 border border-gold bg-notice-bg px-3 py-2 text-[.88rem] font-semibold text-ink">
+          Extra pack: GOTY Calls apply automatically if someone votes Go.
+        </p>
+      )}
+
       {packClosed && callReveals.length > 0 && (
         <div
           className={[
@@ -136,11 +156,20 @@ export function TcgPackStage({
           role="status"
         >
           {callReveals[0].outcome === "succeeded" ? (
-            <p className="m-0 font-semibold">
-              ★ GOTY Call Succeeded! {callReveals[0].callerName} endorsed{" "}
-              <strong>{callReveals[0].gameTitle}</strong> (+1 Final Ballot bonus if it reaches the
-              finale).
-            </p>
+            callReveals.length === 1 ? (
+              <p className="m-0 font-semibold">
+                ★ GOTY Call Succeeded! {callReveals[0].callerName} endorsed{" "}
+                <strong>{callReveals[0].gameTitle}</strong> (+1 Final Ballot bonus if it reaches the
+                finale).
+              </p>
+            ) : (
+              <p className="m-0 font-semibold">
+                ★ Extra Pack GOTY Calls Applied!{" "}
+                {callReveals.map((c) => c.callerName).join(", ")} endorsed{" "}
+                <strong>{callReveals[0].gameTitle}</strong> (+{callReveals.length} Final Ballot
+                bonus if it reaches the finale).
+              </p>
+            )
           ) : (
             <p className="m-0 font-semibold">
               GOTY Call Clash!{" "}
@@ -148,6 +177,17 @@ export function TcgPackStage({
               Calls canceled and tokens refunded.
             </p>
           )}
+        </div>
+      )}
+
+      {extraPackVoid && (
+        <div
+          className="mt-3 border-l-4 border-line bg-card px-3 py-2 text-[.9rem] text-muted"
+          role="status"
+        >
+          <p className="m-0 font-semibold">
+            Extra pack GOTY Call void — no Go vote was cast on this card (tokens kept).
+          </p>
         </div>
       )}
 

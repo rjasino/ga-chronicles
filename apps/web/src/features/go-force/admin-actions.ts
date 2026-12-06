@@ -123,6 +123,7 @@ export async function saveAnnualGame(_state: AdminActionState, formData: FormDat
     title: String(formData.get("title") ?? ""),
     gotyYear: formData.get("gotyYear"),
     eligibilityState: String(formData.get("eligibilityState") ?? "eligible"),
+    balancedPack: formData.get("balancedPack") === "on",
     displayOrder: formData.get("displayOrder") ?? 0,
     developer: String(formData.get("developer") ?? ""),
     publisher: String(formData.get("publisher") ?? ""),
@@ -162,6 +163,7 @@ export async function saveAnnualGame(_state: AdminActionState, formData: FormDat
     title: parsed.data.title,
     goty_year: parsed.data.gotyYear,
     eligibility_state: parsed.data.eligibilityState,
+    balanced_pack: parsed.data.balancedPack ?? false,
     display_order: parsed.data.displayOrder ?? 0,
     developer: parsed.data.developer ?? null,
     publisher: parsed.data.publisher ?? null,
@@ -300,6 +302,38 @@ export async function importAnnualGames(
     success: `Added ${inserted.length} ${inserted.length === 1 ? "game" : "games"}. Skipped ${
       review.skipCount
     } duplicate ${review.skipCount === 1 ? "game" : "games"}.`,
+  };
+}
+
+export async function setAnnualGameBalanced(
+  gameId: string,
+  balancedPack: boolean,
+): Promise<AdminActionState> {
+  const session = await getVerifiedSession();
+  if (!session || !canManageGoForce(session.roles)) {
+    return { error: "Only an admin can manage the annual game list." };
+  }
+  if (!gameId) return { error: "Choose a valid game." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("go_force_annual_games")
+    .update({ balanced_pack: balancedPack })
+    .eq("id", gameId);
+  if (error) {
+    return failureResult({
+      operation: "go-force.annual-game.set-balanced",
+      error,
+      message: "The balanced pack setting could not be updated.",
+      context: { gameId },
+    });
+  }
+
+  revalidateAdminContent();
+  return {
+    success: balancedPack
+      ? "Game added to balanced pack distribution."
+      : "Game removed from balanced pack distribution.",
   };
 }
 

@@ -31,6 +31,7 @@ export type AnnualGame = {
   cover_art_url: string | null;
   youtube_video_trailer: string | null;
   eligibility_state: AnnualGameEligibility;
+  balanced_pack?: boolean;
   display_order: number;
   created_at: string;
   updated_at: string;
@@ -99,6 +100,7 @@ export type SessionGameSnapshot = {
   platforms_snapshot: string[] | null;
   youtube_video_trailer_snapshot: string | null;
   source_year: number;
+  balanced_pack_snapshot?: boolean;
   display_order: number;
   created_at: string;
 };
@@ -119,6 +121,7 @@ export type GoForcePack = {
   id: string;
   round_id: string;
   pack_number: number;
+  is_extra_pack?: boolean;
   opened_at: string;
   voting_deadline_at: string | null;
   closed_at: string | null;
@@ -155,6 +158,7 @@ export type PackCardWithDetails = GoForcePackCard & {
 };
 
 export type PackWithCards = GoForcePack & {
+  isExtraPack?: boolean;
   round: GoForceRound | null;
   cards: PackCardWithDetails[];
   lockedActiveCount: number;

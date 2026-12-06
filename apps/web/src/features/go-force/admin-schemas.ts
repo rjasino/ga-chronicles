@@ -38,6 +38,7 @@ export const annualGameInputSchema = z.object({
     .min(2000, "Choose a year from 2000 onward.")
     .max(2100, "Choose a year no later than 2100."),
   eligibilityState: z.enum(["eligible", "ineligible"]),
+  balancedPack: z.boolean().optional(),
   displayOrder: z.coerce.number().int().min(0).max(10000).optional(),
   developer: optionalMetadata(160),
   publisher: optionalMetadata(160),
