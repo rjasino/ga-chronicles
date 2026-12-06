@@ -1,9 +1,9 @@
 /**
  * Titles of games that must never appear together in the same Go Force card pack.
  *
- * Edit this list to add or remove games for future sessions; matching is
- * case-insensitive and whitespace-tolerant, and an empty list disables
- * balanced pack distribution.
+ * Production sessions use the Annual games Balanced flag, snapshotted when
+ * the session starts. This list is a fallback for callers without explicit
+ * snapshot flags; matching is case-insensitive and whitespace-tolerant.
  */
 export const BALANCED_GAME_TITLES: readonly string[] = [
   "007 First Light",

@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(15);
 
 -- Setup 3 live pack sessions for balanced/extra pack tests:
 --   ...301: RPC open validation & extra pack with a Go vote (both Active holders endorse)
@@ -65,10 +65,21 @@ select pg_temp.prepare_balanced_pack_case(
   2092
 );
 
+update public.go_force_session_games
+set balanced_pack_snapshot = true
+where session_id in (
+  '40000000-0000-4000-8000-000000000301',
+  '40000000-0000-4000-8000-000000000302'
+);
+
+update public.go_force_session_games
+set balanced_pack_snapshot = true
+where id = '41000000-0000-4000-8000-000000000305';
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
 
--- T008: reject multi-card extra pack
+-- T008: reject caller-supplied extra-pack flags unless the remaining pool is balanced-only
 select throws_ok(
   $$select public.go_force_open_pack(
     '40000000-0000-4000-8000-000000000301',
@@ -80,6 +91,26 @@ select throws_ok(
   )$$,
   'INVALID_PACK_CARDS',
   'extra pack rejects more than one card'
+);
+
+select throws_ok(
+  $$select public.go_force_open_pack(
+    '40000000-0000-4000-8000-000000000303',
+    array['41000000-0000-4000-8000-000000000305'::uuid],
+    true
+  )$$,
+  'INVALID_PACK_CARDS',
+  'extra pack rejects a balanced card while normal cards remain'
+);
+
+select throws_ok(
+  $$select public.go_force_open_pack(
+    '40000000-0000-4000-8000-000000000303',
+    array['41000000-0000-4000-8000-000000000306'::uuid],
+    true
+  )$$,
+  'INVALID_PACK_CARDS',
+  'extra pack rejects an unbalanced card'
 );
 
 -- T008: accept 1-card extra pack and persist is_extra_pack

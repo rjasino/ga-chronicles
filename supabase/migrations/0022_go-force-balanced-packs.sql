@@ -168,7 +168,23 @@ begin
     raise exception 'INVALID_PACK_CARDS';
   end if;
 
-  if extra_flag and card_count <> 1 then
+  if extra_flag and (
+    card_count <> 1
+    or not exists (
+      select 1
+      from public.go_force_session_games sg
+      where sg.session_id = target_session
+        and sg.id = shuffled_card_game_ids[1]
+        and sg.balanced_pack_snapshot
+    )
+    or exists (
+      select 1
+      from public.go_force_session_games sg
+      where sg.session_id = target_session
+        and sg.id = any(remaining_pool)
+        and not sg.balanced_pack_snapshot
+    )
+  ) then
     raise exception 'INVALID_PACK_CARDS';
   end if;
 
