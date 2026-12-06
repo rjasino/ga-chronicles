@@ -6,7 +6,7 @@ import { getFacilitatorSessionView } from "@/features/go-force/session-queries";
 import { withKnownGoForceFailure } from "@/features/go-force/action-failures";
 import { failureResult } from "@/lib/error-logging";
 import { publishGoForceSessionUpdate } from "@/features/go-force/realtime-broadcast";
-import { drawPackIds } from "@/features/go-force/pack-shuffle";
+import { drawBalancedPack } from "@/features/go-force/pack-shuffle";
 import { parsePackIdForm, parsePackVoteForm } from "@/features/go-force/schemas";
 
 export type GameActionState = {
@@ -73,15 +73,21 @@ export async function openGoForcePack(
     return { error: "Every game in this round has already been drawn." };
   }
 
-  const shuffledCardIds = drawPackIds(
-    view.remainingGames.map((game) => game.id),
+  const { cardIds: shuffledCardIds, isExtraPack } = drawBalancedPack(
+    view.remainingGames.map((game) => ({
+      id: game.id,
+      title: game.title_snapshot ?? "",
+      isBalanced: Boolean(game.balanced_pack_snapshot),
+    })),
     view.currentRound.pack_size,
+    [],
   );
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("go_force_open_pack", {
     target_session: sessionId,
     shuffled_card_game_ids: shuffledCardIds,
+    is_extra_pack: isExtraPack,
   });
 
   if (error) {

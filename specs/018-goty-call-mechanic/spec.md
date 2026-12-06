@@ -4,11 +4,13 @@
 
 **Created**: 2026-12-03
 
-**Status**: Draft
+**Completed**: 2026-12-03
+
+**Status**: Done
 
 **Input**: User description: "Read docs/go-force-goty-call-mechanic.md and docs/go-force-v2-tcg-pack-plan.md to implement a new mechanics in the game."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Secretly place and resolve a GOTY Call during pack voting (Priority: P1)
 
@@ -73,7 +75,7 @@ During live pack closes and on the published results page, participants and spec
 - **Pack-level immunity**: A GOTY Endorsement does not cause a card to advance if it receives zero `Go` votes in a later round; `Go` voting rules remain the sole determinant of round advancement.
 - **Session stops with no finalists**: If a session ends early as `stopped_no_finalists`, any spent tokens remain recorded in session history and no Final Ballot occurs.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -97,13 +99,13 @@ During live pack closes and on the published results page, participants and spec
 - **FR-015**: The published results view MUST display each finalist's ordinary ballot total, GOTY Endorsement bonus count, and combined total separately, along with successful Endorsements and their source round/pack in the session history.
 - **FR-016**: System MUST enforce idempotency across reconnects and repeated submissions so a voter has at most one active Call per open pack/ballot and at most one spent GOTY Call token per session.
 
-### Key Entities *(include if feature involves data)*
+### Key Entities _(include if feature involves data)_
 
 - **GOTY Call Token**: Per-participant, per-session single-use resource (`unused` or `spent`), initialized to `unused` when a user joins a session as a voter.
 - **GOTY Call Submission**: A voter's secret Call attached to a specific game within a specific open pack (with a matching `Go` vote) or within the open Final Ballot, mutable until close and resolved at close as `success` or `clash`.
 - **GOTY Endorsement**: A persistent bonus point marker awarded to a specific game in a session when a GOTY Call on that game succeeds, carried across rounds and added to the game's Final Ballot tally if it reaches the finale.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

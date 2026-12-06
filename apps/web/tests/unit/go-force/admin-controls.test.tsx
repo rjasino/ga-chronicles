@@ -21,6 +21,7 @@ const actions = vi.hoisted(() => ({
   importAnnualGames: vi.fn(),
   saveGoForcePageVisibility: vi.fn(),
   saveGoForceVotingSettings: vi.fn(),
+  setAnnualGameBalanced: vi.fn(async () => ({ success: "Updated" })),
   setGoForceResultVisibility: vi.fn(),
   createGoForceSession: vi.fn(),
   deleteReadyGoForceSession: vi.fn(),
@@ -142,6 +143,16 @@ describe("Go Force admin tabs and annual games table", () => {
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByRole("table")).toHaveTextContent("Eligible fixture");
+
+    const balancedCheckbox = screen.getByRole("checkbox", {
+      name: "Balance Eligible fixture in packs",
+    });
+    expect(balancedCheckbox).not.toBeChecked();
+    await user.click(balancedCheckbox);
+    expect(actions.setAnnualGameBalanced).toHaveBeenCalledWith(
+      "51000000-0000-4000-8000-000000000001",
+      true,
+    );
   });
 });
 

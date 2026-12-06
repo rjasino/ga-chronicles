@@ -154,6 +154,7 @@ function withPacks(
 
     return {
       ...pack,
+      isExtraPack: Boolean(pack.is_extra_pack),
       round: roundsById.get(pack.round_id) ?? null,
       cards,
       lockedActiveCount: !isClosed && openPackCounts ? openPackCounts.lockedActiveCount : 0,

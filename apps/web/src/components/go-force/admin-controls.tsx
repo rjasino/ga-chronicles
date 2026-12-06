@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Message } from "@/components/ui/message";
@@ -13,6 +13,7 @@ import {
   saveAnnualGame,
   saveGoForcePageVisibility,
   saveGoForceVotingSettings,
+  setAnnualGameBalanced,
   setGoForceResultVisibility,
   type AdminActionState,
 } from "@/features/go-force/admin-actions";
@@ -273,6 +274,13 @@ function AnnualGameEditForm({
           hint="JPEG, PNG, or WebP up to 10 MiB. An uploaded image replaces the URL."
         />
       </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <Checkbox
+          label="Balance in packs (at most 1 per pack)"
+          name="balancedPack"
+          defaultChecked={Boolean(game.balanced_pack)}
+        />
+      </div>
       {state.error && <Message tone="error">{state.error}</Message>}
       {state.success && <Message tone="success">{state.success}</Message>}
       <div className="flex flex-wrap gap-2">
@@ -290,14 +298,19 @@ function AnnualGameEditForm({
 function AnnualGameRow({ game }: { game: AnnualGame }) {
   const [editing, setEditing] = useState(false);
   const [updated, setUpdated] = useState(false);
+  const [overrideBalanced, setOverrideBalanced] = useState<boolean | null>(null);
+  const [balanceError, setBalanceError] = useState<string | null>(null);
+  const [balancePending, startBalanceTransition] = useTransition();
   const [removeState, removeAction, removePending] = useActionState(
     removeAnnualGame,
     {} satisfies AdminActionState,
   );
+  const balanced = overrideBalanced ?? Boolean(game.balanced_pack);
+
   if (editing) {
     return (
       <tr data-game-id={game.id}>
-        <td colSpan={5} className="p-3">
+        <td colSpan={6} className="p-3">
           <AnnualGameEditForm
             game={game}
             onSaved={() => {
@@ -319,6 +332,27 @@ function AnnualGameRow({ game }: { game: AnnualGame }) {
       <td className="p-3">{game.developer || "—"}</td>
       <td className="p-3">{game.publisher || "—"}</td>
       <td className="p-3">{game.goty_year}</td>
+      <td className="p-3">
+        <Checkbox
+          label={<span className="sr-only">Balance {game.title} in packs</span>}
+          aria-label={`Balance ${game.title} in packs`}
+          checked={balanced}
+          disabled={balancePending}
+          onChange={(event) => {
+            const next = event.currentTarget.checked;
+            setBalanceError(null);
+            setOverrideBalanced(next);
+            startBalanceTransition(async () => {
+              const result = await setAnnualGameBalanced(game.id, next);
+              if (result.error) {
+                setOverrideBalanced(null);
+                setBalanceError(result.error);
+              }
+            });
+          }}
+        />
+        {balanceError && <Message tone="error">{balanceError}</Message>}
+      </td>
       <td className="p-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -390,6 +424,13 @@ function AddGameForm({ latestYear }: { latestYear: number }) {
           accept="image/jpeg,image/png,image/webp"
           className="file:mr-3 file:border-0 file:bg-blue file:px-3 file:py-2 file:font-semibold file:text-white"
           hint="JPEG, PNG, or WebP up to 10 MiB. An uploaded image replaces the URL."
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <Checkbox
+          label="Balance in packs (at most 1 per pack)"
+          name="balancedPack"
+          defaultChecked={false}
         />
       </div>
       {state.error && <Message tone="error">{state.error}</Message>}
@@ -702,6 +743,9 @@ export function GoForceAdminControls({ data }: { data: GoForceAdminData }) {
                     </th>
                     <th scope="col" className="p-3">
                       Year
+                    </th>
+                    <th scope="col" className="p-3">
+                      Balanced
                     </th>
                     <th scope="col" className="p-3">
                       Action

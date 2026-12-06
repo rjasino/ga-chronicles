@@ -153,6 +153,8 @@ function PackVotingSection({
   const onSubmitLockIn = useGoForceLocalMutation(submitPending);
   const onSubmitUnlock = useGoForceLocalMutation(unlockPending);
 
+  const isExtraPack = Boolean(pack.isExtraPack ?? pack.is_extra_pack);
+  const effectiveCanUseGotyCall = canUseGotyCall && !isExtraPack;
   const maxAllowedInPack = Math.max(0, roundLimit - usedInEarlierPacks);
   const remainingAfterSelection = Math.max(0, maxAllowedInPack - selectedIds.length);
 
@@ -171,7 +173,7 @@ function PackVotingSection({
   }
 
   function handleToggleCall(gameId: string) {
-    if (lockedIn || !canUseGotyCall) return;
+    if (lockedIn || !effectiveCanUseGotyCall) return;
     setCalledGameId((prev) => (prev === gameId ? null : gameId));
   }
 
@@ -196,7 +198,13 @@ function PackVotingSection({
         </span>
         <span className="font-semibold">
           ★ GOTY Call:{" "}
-          {canUseGotyCall ? (calledGameId ? "Attached to 1 card" : "1 Available") : "Used"}
+          {isExtraPack
+            ? "Auto-applies on Go vote"
+            : canUseGotyCall
+              ? calledGameId
+                ? "Attached to 1 card"
+                : "1 Available"
+              : "Used"}
         </span>
         <span className="text-muted">
           {selectedIds.length} selected in this pack · unpicked cards count as pass
@@ -211,8 +219,8 @@ function PackVotingSection({
         maxSelectableReached={selectedIds.length >= maxAllowedInPack}
         lockedIn={lockedIn}
         endorsementCountsByGameId={endorsementCountsByGameId}
-        canCall={canUseGotyCall}
-        calledGameId={calledGameId}
+        canCall={effectiveCanUseGotyCall}
+        calledGameId={isExtraPack ? null : calledGameId}
         onToggleGo={handleToggleGo}
         onToggleCall={handleToggleCall}
       />
@@ -238,7 +246,7 @@ function PackVotingSection({
         <form action={submitAction} onSubmit={onSubmitLockIn} className="form-stack border border-line bg-paper p-4">
           <input type="hidden" name="sessionId" value={sessionId} />
           <input type="hidden" name="packId" value={pack.id} />
-          <input type="hidden" name="gotyCallGameId" value={calledGameId ?? ""} />
+          <input type="hidden" name="gotyCallGameId" value={isExtraPack ? "" : (calledGameId ?? "")} />
           {selectedIds.map((gameId) => (
             <input key={gameId} type="hidden" name="selectedGameIds" value={gameId} />
           ))}
