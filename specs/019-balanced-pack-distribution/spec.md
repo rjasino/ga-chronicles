@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-06
 
-**Status**: Draft
+**Completed**: 2026-12-06
+
+**Status**: Done
 
 **Input**: User description: "I want to adjust the randomness of card pack to distribute the game awards nominees evenly. The list of games that I want to be distributed evenly are 007 First Light, Control Resonant, Grand Theft Auto VI, Phantom Blade Zero, Resident Evil Requiem, and The Legend of Zelda Ocarina of Time. Make this adjustment to randomness as configurable where I need to add games that you want to distribute evenly."
 
@@ -17,7 +19,7 @@
 - Q: If several players hold GOTY calls in an extra pack, do all apply? → A: Yes, all apply once someone has put a go vote on the listed game.
 - Q: How does the host configure which games are distributed evenly? → A: Via a **Balanced** checkbox toggle on each row of the **Annual games** admin table (and in Add/Edit game forms). The six default nominees are pre-flagged in the database; if no games are flagged, balancing is disabled with no fallback to a hardcoded list.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Featured nominees appear evenly across packs (Priority: P1)
 
@@ -63,7 +65,7 @@ As the host, I want to toggle a **Balanced** checkbox on any game in the **Annua
 - The same game is listed twice in the configuration: it is counted once.
 - Pool is smaller than the pack size: the pack contains whatever is available, with no duplicates.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -88,7 +90,7 @@ As the host, I want to toggle a **Balanced** checkbox on any game in the **Annua
 - **Pack**: A set of unique games revealed to a player when opened.
 - **Eligible Game Pool**: Games currently available to be drawn in a session.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -107,6 +109,3 @@ As the host, I want to toggle a **Balanced** checkbox on any game in the **Annua
 - An extra pack contains its listed game and, if undrawn non-listed games remain, fills toward the round's pack size from them; otherwise it holds only the listed game.
 - Normal GOTY-call cancellation rules still apply in regular packs; the extra-pack rule is the only exception.
 - Applies to the existing Go Force TCG pack feature (spec 017).
-
-
-
